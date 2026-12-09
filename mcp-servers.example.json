@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "C:\\path\\to\\allowed\\dir"],
+      "env": {},
+      "timeout": 30.0,
+      "hints": ["file operations", "read write files"],
+      "blocked_tools": [],
+      "ignore": false,
+      "overwrite": false
+    }
+  }
+}
