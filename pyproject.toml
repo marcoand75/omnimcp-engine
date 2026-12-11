@@ -1,20 +1,25 @@
 [project]
 name = "omnimcp"
-version = "0.1.1"
+version = "0.2.0"
 description = "Semantic router for MCP ecosystems - Discover and execute tools across multiple MCP servers without context bloat"
 readme = "README.md"
 license = { text = "MIT" }
 authors = [
-    { name = "BA Ibrahima", email = "ibrahima.elmokhtar@gmail.com" }
+    { name = "BA Ibrahima", email = "ibrahima.elmokhtar@gmail.com" },
+]
+maintainers = [
+    { name = "Marco Andreacchio", email = "marcoand75@gmail.com" },
 ]
 requires-python = ">=3.12"
-keywords = ["mcp", "model-context-protocol", "semantic-search", "llm", "ai-agents", "tool-routing", "omnimcp"]
+keywords = ["mcp", "model-context-protocol", "semantic-search", "llm", "ai-agents", "tool-routing", "omnimcp", "omnimcp-studio"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = [
@@ -24,6 +29,7 @@ dependencies = [
     "openai>=2.8.1",
     "pydantic>=2.12.4",
     "pydantic-settings>=2.12.0",
+    "python-dotenv>=1.0.0",
     "pyzmq>=27.1.0",
     "qdrant-client>=1.16.0",
     "tenacity>=9.1.2",
@@ -32,9 +38,13 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/milkymap/omnimcp"
-Repository = "https://github.com/milkymap/omnimcp"
-Issues = "https://github.com/milkymap/omnimcp/issues"
+Homepage = "https://marcoand75.github.io/omnimcp/"
+Repository = "https://github.com/marcoand75/omnimcp"
+Documentation = "https://marcoand75.github.io/omnimcp/"
+Changelog = "https://github.com/marcoand75/omnimcp/blob/main/CHANGELOG.md"
+Issues = "https://github.com/marcoand75/omnimcp/issues"
+"OmniMCP-Studio" = "https://github.com/marcoand75/omnimcp-studio"
+Upstream = "https://github.com/milkymap/omnimcp"
 
 [project.scripts]
 omnimcp = "omnimcp:main"
@@ -48,3 +58,7 @@ dev = [
     "pytest>=9.0.1",
     "pytest-asyncio>=1.3.0",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"

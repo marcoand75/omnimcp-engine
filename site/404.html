@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n-title="notfound.title">Pagina non trovata — OmniMCP Engine</title>
+<meta name="description" data-i18n-description="notfound.meta" content="La pagina richiesta non esiste su OmniMCP Engine.">
+<meta name="robots" content="noindex, follow">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-section="hub">
+<a class="skip-link" href="#main-content" data-i18n="nav.skip">Vai al contenuto</a>
+<header class="top" id="site-header">
+  <nav class="nav wrap" aria-label="Navigazione principale" data-i18n-attr="aria-label:nav.label">
+    <a href="index.html" class="brand" aria-label="OmniMCP — home">
+      <span class="brand-mark" aria-hidden="true"><span class="dot"></span></span>
+      <span class="brand-name">omni<span class="accent">mcp</span></span>
+    </a>
+    <button id="menuToggle" class="menu-toggle" type="button" aria-controls="navLinks" aria-expanded="false" aria-label="Apri il menu" title="Apri il menu" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="menu-label">Menu</span>
+    </button>
+    <div id="navLinks" class="nav-links">
+      <a href="https://marcoand75.github.io/" class="nav-link nav-hub" data-i18n="nav.hub"><span class="it">← Sito principale</span><span class="en">← Main site</span></a>
+      <a href="index.html" class="nav-link" data-i18n="nav.home">Panoramica</a>
+      <a href="architecture.html" class="nav-link" data-i18n="nav.arch">Architettura</a>
+      <a href="operations.html" class="nav-link" data-i18n="nav.ops">Operazioni &amp; CLI</a>
+      <a href="configuration.html" class="nav-link" data-i18n="nav.config">Configurazione</a>
+      <a href="changelog.html" class="nav-link" data-i18n="nav.fork">Fork &amp; Test</a>
+      <a href="https://github.com/marcoand75/omnimcp-studio" class="nav-link" data-i18n="nav.studio" target="_blank" rel="noopener noreferrer">OmniMCP-Studio</a>
+      <a href="https://github.com/marcoand75/omnimcp" class="nav-link" data-i18n="nav.github" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+    <div class="nav-actions">
+      <button id="langBtn" class="ctrl-btn lang-btn" type="button" aria-label="Passa all'inglese" title="Passa all'inglese" hidden>
+        <span data-lang-code="it" lang="it">IT</span><span class="lang-divider">/</span><span data-lang-code="en" lang="en">EN</span>
+      </button>
+      <button id="themeBtn" class="ctrl-btn theme-btn" type="button" aria-label="Attiva il tema chiaro" title="Attiva il tema chiaro" aria-pressed="false" hidden>
+        <span class="theme-icon" aria-hidden="true"></span><span class="theme-text">Scuro</span>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap" id="main-content">
+  <section class="hero">
+    <div>
+      <span class="hero-kicker">HTTP 404 · Not Found</span>
+      <h1>404 · <span class="it">Pagina non trovata</span><span class="en">Page not found</span></h1>
+      <p class="lead">
+        <span class="it">L'indirizzo richiesto non corrisponde a nessuna pagina di OmniMCP Engine. Torna alla panoramica o scegli una sezione qui sotto.</span>
+        <span class="en">The requested URL does not match any OmniMCP Engine page. Go back to the overview or open one of the sections below.</span>
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="index.html" data-i18n="nf.home">Torna alla panoramica</a>
+        <a class="btn ghost" href="operations.html" data-i18n="nav.ops">Operazioni &amp; CLI</a>
+      </div>
+    </div>
+    <div class="hero-face-wrap">
+      <div class="hero-face-frame">
+        <img src="assets/img/omnimcp-hero.svg" width="640" height="440" alt="Schema OmniMCP semantic_router">
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" style="padding-top:24px">
+    <div class="link-grid">
+      <a class="link-card" href="architecture.html">
+        <span><b data-i18n="nav.arch">Architettura</b><br><span class="small"><span class="it">Mappa a 5 livelli &amp; ZeroMQ</span><span class="en">5-layer map &amp; ZeroMQ</span></span></span>
+        <span class="pill">→</span>
+      </a>
+      <a class="link-card" href="operations.html">
+        <span><b data-i18n="nav.ops">Operazioni &amp; CLI</b><br><span class="small"><span class="it">9 operazioni e comandi</span><span class="en">9 operations &amp; commands</span></span></span>
+        <span class="pill">→</span>
+      </a>
+      <a class="link-card" href="configuration.html">
+        <span><b data-i18n="nav.config">Configurazione</b><br><span class="small"><span class="it">Variabili e preset provider</span><span class="en">Variables &amp; provider presets</span></span></span>
+        <span class="pill">→</span>
+      </a>
+      <a class="link-card" href="changelog.html">
+        <span><b data-i18n="nav.fork">Fork &amp; Test</b><br><span class="small"><span class="it">Upstream, Studio e 26 test</span><span class="en">Upstream, Studio &amp; 26 tests</span></span></span>
+        <span class="pill">→</span>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="row wrap">
+    <span>OmniMCP Engine — <span data-i18n="footer.built">Sito statico bilingue senza build step.</span></span>
+    <span>
+      <a href="https://marcoand75.github.io/" class="pill" data-i18n="footer.hub">← marcoand75.github.io</a>
+      <a href="https://github.com/marcoand75/omnimcp-studio" class="pill" data-i18n="footer.studio" target="_blank" rel="noopener noreferrer">OmniMCP-Studio</a>
+      <a href="https://github.com/marcoand75/omnimcp" target="_blank" rel="noopener noreferrer"><span class="pill" data-i18n="footer.source">Repository GitHub</span></a>
+      <span class="pill" data-i18n="footer.license">MIT</span>
+    </span>
+  </div>
+</footer>
+
+<script src="assets/i18n.js" type="module"></script>
+<script src="assets/site.js" type="module"></script>
+</body>
+</html>

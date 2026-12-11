@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440" role="img" aria-label="OmniMCP semantic_router token reduction and architecture card">
+  <defs>
+    <linearGradient id="omBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f0c18"/>
+      <stop offset="100%" stop-color="#15121f"/>
+    </linearGradient>
+    <linearGradient id="omAccent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#37d4a0"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="440" rx="18" fill="url(#omBg)"/>
+  <rect x="24" y="24" width="592" height="148" rx="14" fill="#1c1829" stroke="#272136" stroke-width="1.5"/>
+  <text x="44" y="54" font-family="Cascadia Mono, Consolas, monospace" font-size="12" font-weight="700" fill="#ff5a45">TRADITIONAL MCP SETUP</text>
+  <text x="44" y="84" font-family="Segoe UI, system-ui, sans-serif" font-size="22" font-weight="700" fill="#ece9f5">58+ Schemas = ~60,000 Tokens</text>
+  <rect x="44" y="106" width="128" height="36" rx="8" fill="#241f35" stroke="#332b4a"/>
+  <text x="108" y="129" text-anchor="middle" font-family="Cascadia Mono, Consolas, monospace" font-size="12" fill="#bdb6d0">github (35)</text>
+  <rect x="184" y="106" width="128" height="36" rx="8" fill="#241f35" stroke="#332b4a"/>
+  <text x="248" y="129" text-anchor="middle" font-family="Cascadia Mono, Consolas, monospace" font-size="12" fill="#bdb6d0">slack (11)</text>
+  <rect x="324" y="106" width="128" height="36" rx="8" fill="#241f35" stroke="#332b4a"/>
+  <text x="388" y="129" text-anchor="middle" font-family="Cascadia Mono, Consolas, monospace" font-size="12" fill="#bdb6d0">db + fs (20)</text>
+  <rect x="464" y="106" width="132" height="36" rx="8" fill="#241f35" stroke="#ff5a45" stroke-opacity="0.5"/>
+  <text x="530" y="129" text-anchor="middle" font-family="Cascadia Mono, Consolas, monospace" font-size="12" fill="#ff5a45">Cache broken</text>
+
+  <path d="M 320 182 L 320 214" stroke="url(#omAccent)" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="312,210 320,224 328,210" fill="#38bdf8"/>
+
+  <rect x="24" y="232" width="592" height="184" rx="14" fill="#15121f" stroke="#37d4a0" stroke-width="1.6"/>
+  <text x="44" y="264" font-family="Cascadia Mono, Consolas, monospace" font-size="12" font-weight="700" fill="#37d4a0">OMNIMCP META-TOOL GATEWAY</text>
+  <text x="44" y="294" font-family="Segoe UI, system-ui, sans-serif" font-size="22" font-weight="700" fill="#ece9f5">1 Tool (semantic_router) = ~500 Tokens</text>
+  <rect x="44" y="314" width="268" height="36" rx="8" fill="#0f0c18" stroke="#37d4a0" stroke-opacity="0.6"/>
+  <text x="178" y="337" text-anchor="middle" font-family="Cascadia Mono, Consolas, monospace" font-size="12" fill="#37d4a0">Qdrant Vector Search</text>
+  <rect x="328" y="314" width="268" height="36" rx="8" fill="#0f0c18" stroke="#38bdf8" stroke-opacity="0.6"/>
+  <text x="462" y="337" text-anchor="middle" font-family="Cascadia Mono, Consolas, monospace" font-size="12" fill="#38bdf8">ZeroMQ Auto-Start Workers</text>
+  <text x="44" y="384" font-family="Segoe UI, system-ui, sans-serif" font-size="13.5" fill="#bdb6d0">Prompt cache intact • Progressive schemas • Offloaded large results</text>
+</svg>

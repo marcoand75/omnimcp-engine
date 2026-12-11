@@ -66,8 +66,13 @@ qdrant_storage/
 # Tool offloaded data
 tool_offloaded_data/
 
-# Documentation (not needed in image)
+# Documentation & site assets (not needed in container image)
 docs/
+site/
+tools/
+assets/
+tests/
+site.config.json
 *.md
 !README.md
 

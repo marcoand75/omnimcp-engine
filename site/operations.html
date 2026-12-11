@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n-title="ops.title">Operazioni &amp; CLI — OmniMCP Engine</title>
+<meta name="description" data-i18n-description="ops.meta" content="Tutte le 9 operazioni di semantic_router filtrabili per categoria e riferimento completo ai comandi CLI omnimcp index e serve.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://marcoand75.github.io/omnimcp/operations.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OmniMCP Engine">
+<meta property="og:locale" content="it_IT">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="Operazioni &amp; CLI — OmniMCP Engine">
+<meta property="og:description" content="Tutte le 9 operazioni di semantic_router filtrabili per categoria e riferimento completo ai comandi CLI omnimcp index e serve.">
+<meta property="og:url" content="https://marcoand75.github.io/omnimcp/operations.html">
+<meta property="og:image" content="https://marcoand75.github.io/omnimcp/assets/img/og-cover.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Operazioni &amp; CLI — OmniMCP Engine">
+<meta name="twitter:description" content="Tutte le 9 operazioni di semantic_router filtrabili per categoria e riferimento completo ai comandi CLI omnimcp index e serve.">
+<meta name="twitter:image" content="https://marcoand75.github.io/omnimcp/assets/img/og-cover.svg">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-section="projects">
+<a class="skip-link" href="#main-content" data-i18n="nav.skip">Vai al contenuto</a>
+<header class="top" id="site-header">
+  <nav class="nav wrap" aria-label="Navigazione principale" data-i18n-attr="aria-label:nav.label">
+    <a href="index.html" class="brand" aria-label="OmniMCP — home">
+      <span class="brand-mark" aria-hidden="true"><span class="dot"></span></span>
+      <span class="brand-name">omni<span class="accent">mcp</span></span>
+    </a>
+    <button id="menuToggle" class="menu-toggle" type="button" aria-controls="navLinks" aria-expanded="false" aria-label="Apri il menu" title="Apri il menu" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="menu-label">Menu</span>
+    </button>
+    <div id="navLinks" class="nav-links">
+      <a href="https://marcoand75.github.io/" class="nav-link nav-hub" data-i18n="nav.hub"><span class="it">← Sito principale</span><span class="en">← Main site</span></a>
+      <a href="index.html" class="nav-link" data-i18n="nav.home">Panoramica</a>
+      <a href="architecture.html" class="nav-link" data-i18n="nav.arch">Architettura</a>
+      <a href="operations.html" class="nav-link active" aria-current="page" data-i18n="nav.ops">Operazioni &amp; CLI</a>
+      <a href="configuration.html" class="nav-link" data-i18n="nav.config">Configurazione</a>
+      <a href="changelog.html" class="nav-link" data-i18n="nav.fork">Fork &amp; Test</a>
+      <a href="https://github.com/marcoand75/omnimcp-studio" class="nav-link" data-i18n="nav.studio" target="_blank" rel="noopener noreferrer">OmniMCP-Studio</a>
+      <a href="https://github.com/marcoand75/omnimcp" class="nav-link" data-i18n="nav.github" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+    <div class="nav-actions">
+      <button id="langBtn" class="ctrl-btn lang-btn" type="button" aria-label="Passa all'inglese" title="Passa all'inglese" hidden>
+        <span data-lang-code="it" lang="it">IT</span><span class="lang-divider">/</span><span data-lang-code="en" lang="en">EN</span>
+      </button>
+      <button id="themeBtn" class="ctrl-btn theme-btn" type="button" aria-label="Attiva il tema chiaro" title="Attiva il tema chiaro" aria-pressed="false" hidden>
+        <span class="theme-icon" aria-hidden="true"></span><span class="theme-text">Scuro</span>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<main id="main-content">
+
+  <!-- ===== HERO ===== -->
+  <section class="hero wrap reveal">
+    <div>
+      <span class="hero-kicker"><span class="it">Catalogo Filtrabile · API &amp; CLI</span><span class="en">Filterable Catalog · API &amp; CLI</span></span>
+      <h1><span class="it">Operazioni</span><span class="en">Operations</span> <span class="accent">&amp; CLI</span></h1>
+      <p class="lead">
+        <span class="it">Tutte le 9 operazioni esposte da <code>semantic_router</code> con parametri, valori di default e riferimenti completi per i comandi <code>omnimcp index</code> e <code>omnimcp serve</code>.</span>
+        <span class="en">All 9 operations exposed by <code>semantic_router</code> with parameters, defaults, and full reference for the <code>omnimcp index</code> and <code>omnimcp serve</code> CLI commands.</span>
+      </p>
+      <div class="badges">
+        <span class="badge"><b>9</b> <span class="it">operazioni</span><span class="en">operations</span></span>
+        <span class="badge"><b>Click</b> CLI</span>
+        <span class="badge"><b>HTTP</b> :8000/mcp</span>
+        <span class="badge"><b>stdio</b></span>
+      </div>
+    </div>
+    <div class="panel reveal" style="transition-delay:.15s">
+      <div class="panel-h">
+        <span class="chip is-accent">Meta-Tool</span>
+        <strong class="mono">semantic_router(operation=...)</strong>
+      </div>
+      <div class="panel-b">
+        <pre data-copy>{
+  "operation": "search_tools",
+  "query": "read csv file",
+  "limit": 10,
+  "enhanced": false
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FILTERABLE OPERATIONS ===== -->
+  <section id="operazioni" class="wrap" data-filter-group data-filter-target="#opsGrid">
+    <div class="section-head reveal">
+      <div>
+        <h2><span class="it">Catalogo operazioni</span><span class="en">Operations catalog</span></h2>
+      </div>
+      <p class="section-lead"><span class="it">Filtra le operazioni di <code>semantic_router</code> per fase del workflow.</span><span class="en">Filter <code>semantic_router</code> operations by workflow phase.</span></p>
+    </div>
+
+    <div class="filter-wrap reveal">
+      <div class="filter-bar" role="group" aria-label="Filtra operazioni">
+        <button class="filter-btn active" type="button" data-filter="all" aria-pressed="true"><span class="it">Tutte</span><span class="en">All</span></button>
+        <button class="filter-btn" type="button" data-filter="discovery" aria-pressed="false">Discovery</button>
+        <button class="filter-btn" type="button" data-filter="lifecycle" aria-pressed="false">Lifecycle</button>
+        <button class="filter-btn" type="button" data-filter="execution" aria-pressed="false">Execution</button>
+        <button class="filter-btn" type="button" data-filter="content" aria-pressed="false">Content</button>
+      </div>
+      <span class="filter-meta"><span data-i18n="filter.showing">Visibili:</span> <b data-filter-count aria-live="polite">9 / 9</b></span>
+    </div>
+
+    <div id="opsGrid" class="grid g3 reveal-stagger">
+      <article class="card" data-tags="discovery">
+        <h3><code>search_tools</code></h3>
+        <p><span class="it">Ricerca semantica su Qdrant. Restituisce punteggio, stato del server e flag <code>blocked</code>. Query enhancement LLM disattivato di default.</span><span class="en">Semantic search on Qdrant. Returns score, server runtime state, and <code>blocked</code> flag. LLM query expansion disabled by default.</span></p>
+        <div class="rows">
+          <div class="row"><span class="r-label">Required</span><span class="r-value mono">query</span></div>
+          <div class="row"><span class="r-label">Optional</span><span class="r-value mono">limit, target_servers, enhanced</span></div>
+        </div>
+        <div class="chips"><span class="chip is-cyan">Discovery</span><span class="chip">enhanced=false</span></div>
+      </article>
+
+      <article class="card" data-tags="discovery">
+        <h3><code>get_server_info</code></h3>
+        <p><span class="it">Mostra titolo, riepilogo, capacità, limitazioni, tool bloccati, hint configurati e stato corrente del server.</span><span class="en">Shows title, summary, capabilities, limitations, blocked tools, configured hints, and current server state.</span></p>
+        <div class="rows">
+          <div class="row"><span class="r-label">Required</span><span class="r-value mono">server_name</span></div>
+          <div class="row"><span class="r-label">State</span><span class="r-value mono">stopped | running | failed</span></div>
+        </div>
+        <div class="chips"><span class="chip is-cyan">Discovery</span></div>
+      </article>
+
+      <article class="card" data-tags="discovery">
+        <h3><code>list_server_tools</code></h3>
+        <p><span class="it">Elenca i tool indicizzati di un server con paginazione effettiva tramite <code>limit</code> e cursore <code>offset</code>.</span><span class="en">Lists indexed tools on a server with full pagination support via <code>limit</code> and <code>offset</code> cursor.</span></p>
+        <div class="rows">
+          <div class="row"><span class="r-label">Required</span><span class="r-value mono">server_name</span></div>
+          <div class="row"><span class="r-label">Optional</span><span class="r-value mono">limit (50), offset</span></div>
+        </div>
+        <div class="chips"><span class="chip is-cyan">Discovery</span><span class="chip">Paginated</span></div>
+      </article>
+
+      <article class="card" data-tags="discovery">
+        <h3><code>get_tool_details</code></h3>
+        <p><span class="it">Recupera descrizione completa, JSON Schema di input, elenco dei parametri obbligatori con tipi ed eventuale blocco esecutivo.</span><span class="en">Retrieves full description, input JSON Schema, required parameter names with types, and block status.</span></p>
+        <div class="rows">
+          <div class="row"><span class="r-label">Required</span><span class="r-value mono">server_name, tool_name</span></div>
+          <div class="row"><span class="r-label">Guard</span><span class="r-value mono">ignore / blocked</span></div>
+        </div>
+        <div class="chips"><span class="chip is-cyan">Discovery</span><span class="chip">Progressive Schema</span></div>
+      </article>
+
+      <article class="card" data-tags="lifecycle">
+        <h3><code>manage_server</code></h3>
+        <p><span class="it">Avvia (<code>start</code>) o arresta (<code>shutdown</code>) manualmente un server MCP. Opzionale per l'avvio se <code>MCP_TOOL_AUTOSTART=true</code>.</span><span class="en">Manually starts (<code>start</code>) or terminates (<code>shutdown</code>) an MCP server. Optional for starting when <code>MCP_TOOL_AUTOSTART=true</code>.</span></p>
+        <div class="rows">
+          <div class="row"><span class="r-label">Required</span><span class="r-value mono">server_name, action</span></div>
+          <div class="row"><span class="r-label">Values</span><span class="r-value mono">'start' | 'shutdown'</span></div>
+        </div>
+        <div class="chips"><span class="chip is-teal">Lifecycle</span></div>
+      </article>
+
+      <article class="card" data-tags="lifecycle">
+        <h3><code>list_running_servers</code></h3>
+        <p><span class="it">Elenca i server MCP attualmente in esecuzione con il rispettivo stato osservabile dal registro interno.</span><span class="en">Lists currently active MCP servers along with their observable state from the engine registry.</span></p>
+        <div class="rows">
+          <div class="row"><span class="r-label">Required</span><span class="r-value mono">none</span></div>
+          <div class="row"><span class="r-label">Returns</span><span class="r-value mono">active servers list</span></div>
+        </div>
+        <div class="chips"><span class="chip is-teal">Lifecycle</span></div>
+      </article>
+
+      <article class="card" data-tags="execution">
+        <h3><code>execute_tool</code></h3>
+        <p><span class="it">Esegue un tool (auto-avviando il server se fermo). Supporta argomenti dict o JSON string, timeout ed esecuzione asincrona prioritaria.</span><span class="en">Executes a tool (auto-starting the server if stopped). Accepts dict or JSON string arguments, timeout, and priority background mode.</span></p>
+        <div class="rows">
+          <div class="row"><span class="r-label">Required</span><span class="r-value mono">server_name, tool_name</span></div>
+          <div class="row"><span class="r-label">Optional</span><span class="r-value mono">arguments, timeout, in_background</span></div>
+        </div>
+        <div class="chips"><span class="chip is-accent">Execution</span><span class="chip">Auto-start</span></div>
+      </article>
+
+      <article class="card" data-tags="execution">
+        <h3><code>poll_task_result</code></h3>
+        <p><span class="it">Verifica lo stato di un <code>task_id</code> avviato in background (anche mentre attende in coda) e ne restituisce l'output processato.</span><span class="en">Checks the status of a background <code>task_id</code> (even while still queued) and returns the processed output upon completion.</span></p>
+        <div class="rows">
+          <div class="row"><span class="r-label">Required</span><span class="r-value mono">task_id</span></div>
+          <div class="row"><span class="r-label">Cleanup</span><span class="r-value mono">auto-pruned on read</span></div>
+        </div>
+        <div class="chips"><span class="chip is-accent">Execution</span></div>
+      </article>
+
+      <article class="card" data-tags="content">
+        <h3><code>get_content</code></h3>
+        <p><span class="it">Recupera contenuti testuali chunkati (<code>chunk_index</code> opzionale), immagini o audio salvati in precedenza tramite <code>ref_id</code> validato.</span><span class="en">Retrieves chunked text payloads (optional <code>chunk_index</code>), images, or audio previously offloaded via validated <code>ref_id</code>.</span></p>
+        <div class="rows">
+          <div class="row"><span class="r-label">Required</span><span class="r-value mono">ref_id</span></div>
+          <div class="row"><span class="r-label">Optional</span><span class="r-value mono">chunk_index</span></div>
+        </div>
+        <div class="chips"><span class="chip is-violet">Content</span><span class="chip">UTF-8 safe</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== CLI REFERENCE ===== -->
+  <section id="cli" class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <h2><span class="it">Comandi CLI &amp; Trasporti</span><span class="en">CLI commands &amp; transports</span></h2>
+      </div>
+      <p class="section-lead"><span class="it">I banner e i log vengono scritti su <code>stderr</code> con allineamento pulito, lasciando <code>stdout</code> riservato al traffico JSON-RPC in modalità <code>stdio</code>.</span><span class="en">Startup banners and logs write strictly to <code>stderr</code>, keeping <code>stdout</code> clean for JSON-RPC frames in <code>stdio</code> mode.</span></p>
+    </div>
+
+    <div class="table-wrap reveal">
+      <table>
+        <thead>
+          <tr>
+            <th><span class="it">Comando</span><span class="en">Command</span></th>
+            <th><span class="it">Scopo</span><span class="en">Purpose</span></th>
+            <th><span class="it">Opzioni principali</span><span class="en">Key options</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono">omnimcp --version</td>
+            <td><span class="it">Mostra la versione del pacchetto installato</span><span class="en">Prints installed package version</span></td>
+            <td class="mono">--help</td>
+          </tr>
+          <tr>
+            <td class="mono">omnimcp index</td>
+            <td><span class="it">Scopre i tool dei server configurati, genera descrizioni ed embedding in Qdrant</span><span class="en">Discovers tools from configured servers, generates descriptions and Qdrant embeddings</span></td>
+            <td class="mono">--config-path, --qdrant-data-path, --qdrant-url, --openai-base-url, --dimensions</td>
+          </tr>
+          <tr>
+            <td class="mono">omnimcp serve</td>
+            <td><span class="it">Indicizza eventuali server mancanti e avvia il server FastMCP</span><span class="en">Indexes missing servers if needed and launches the FastMCP server</span></td>
+            <td class="mono">--transport [http|stdio], --host, --port, --describe-images/--no-describe-images</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid g2 reveal-stagger" style="margin-top:20px">
+      <article class="card">
+        <h3><span class="it">Modalità HTTP (consigliata)</span><span class="en">HTTP Mode (recommended)</span></h3>
+        <p><span class="it">Espone <code>/mcp</code> su rete locale o remota per servire più client contemporaneamente, oppure tramite bridge <code>mcp-remote</code>.</span><span class="en">Exposes <code>/mcp</code> locally or remotely for multiple concurrent clients, or through an <code>mcp-remote</code> bridge.</span></p>
+        <pre data-copy>uvx --env-file .env omnimcp serve --config-path mcp-servers.json --transport http --host 0.0.0.0 --port 8000</pre>
+      </article>
+      <article class="card">
+        <h3><span class="it">Modalità stdio (Claude Desktop / Cursor)</span><span class="en">stdio Mode (Claude Desktop / Cursor)</span></h3>
+        <p><span class="it">Pre-indicizza sempre con <code>omnimcp index</code> prima di montare il client stdio per ottenere un avvio istantaneo.</span><span class="en">Always pre-index with <code>omnimcp index</code> before mounting in a stdio client for instant startup.</span></p>
+        <pre data-copy>uvx --env-file .env omnimcp index --config-path mcp-servers.json
+uvx --env-file .env omnimcp serve --config-path mcp-servers.json --transport stdio</pre>
+      </article>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="row wrap">
+    <span>OmniMCP Engine — <span data-i18n="footer.built">Sito statico bilingue senza build step.</span></span>
+    <span>
+      <a href="https://marcoand75.github.io/" class="pill" data-i18n="footer.hub">← marcoand75.github.io</a>
+      <a href="https://github.com/marcoand75/omnimcp-studio" class="pill" data-i18n="footer.studio" target="_blank" rel="noopener noreferrer">OmniMCP-Studio</a>
+      <a href="https://github.com/marcoand75/omnimcp" target="_blank" rel="noopener noreferrer"><span class="pill" data-i18n="footer.source">Repository GitHub</span></a>
+      <span class="pill" data-i18n="footer.license">MIT</span>
+    </span>
+  </div>
+</footer>
+
+<script src="assets/i18n.js" type="module"></script>
+<script src="assets/site.js" type="module"></script>
+</body>
+</html>

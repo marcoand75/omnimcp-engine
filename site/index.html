@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n-title="home.title">OmniMCP Engine — Semantic router per ecosistemi MCP</title>
+<meta name="description" data-i18n-description="home.meta" content="Router semantico Python per Model Context Protocol: un singolo meta-tool semantic_router, ricerca vettoriale Qdrant, avvio lazy dei server via ZeroMQ e content offloading.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://marcoand75.github.io/omnimcp/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OmniMCP Engine">
+<meta property="og:locale" content="it_IT">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="OmniMCP Engine — Semantic router per ecosistemi MCP">
+<meta property="og:description" content="Router semantico Python per Model Context Protocol: un singolo meta-tool semantic_router, ricerca vettoriale Qdrant, avvio lazy dei server via ZeroMQ e content offloading.">
+<meta property="og:url" content="https://marcoand75.github.io/omnimcp/">
+<meta property="og:image" content="https://marcoand75.github.io/omnimcp/assets/img/og-cover.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="OmniMCP Engine — Semantic router per ecosistemi MCP">
+<meta name="twitter:description" content="Router semantico Python per Model Context Protocol: un singolo meta-tool semantic_router, ricerca vettoriale Qdrant, avvio lazy dei server via ZeroMQ e content offloading.">
+<meta name="twitter:image" content="https://marcoand75.github.io/omnimcp/assets/img/og-cover.svg">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "OmniMCP Engine",
+  "description": "Semantic router for MCP ecosystems: discover and execute tools across multiple MCP servers without context bloat.",
+  "url": "https://marcoand75.github.io/omnimcp/",
+  "codeRepository": "https://github.com/marcoand75/omnimcp",
+  "programmingLanguage": "Python",
+  "license": "https://github.com/marcoand75/omnimcp/blob/main/LICENSE",
+  "author": {
+    "@type": "Person",
+    "name": "Marco Andreacchio",
+    "url": "https://marcoand75.github.io/"
+  }
+}
+</script>
+</head>
+<body data-section="ai">
+<a class="skip-link" href="#main-content" data-i18n="nav.skip">Vai al contenuto</a>
+<header class="top" id="site-header">
+  <nav class="nav wrap" aria-label="Navigazione principale" data-i18n-attr="aria-label:nav.label">
+    <a href="index.html" class="brand" aria-label="OmniMCP — home">
+      <span class="brand-mark" aria-hidden="true"><span class="dot"></span></span>
+      <span class="brand-name">omni<span class="accent">mcp</span></span>
+    </a>
+    <button id="menuToggle" class="menu-toggle" type="button" aria-controls="navLinks" aria-expanded="false" aria-label="Apri il menu" title="Apri il menu" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="menu-label">Menu</span>
+    </button>
+    <div id="navLinks" class="nav-links">
+      <a href="https://marcoand75.github.io/" class="nav-link nav-hub" data-i18n="nav.hub"><span class="it">← Sito principale</span><span class="en">← Main site</span></a>
+      <a href="index.html" class="nav-link active" aria-current="page" data-i18n="nav.home">Panoramica</a>
+      <a href="architecture.html" class="nav-link" data-i18n="nav.arch">Architettura</a>
+      <a href="operations.html" class="nav-link" data-i18n="nav.ops">Operazioni &amp; CLI</a>
+      <a href="configuration.html" class="nav-link" data-i18n="nav.config">Configurazione</a>
+      <a href="changelog.html" class="nav-link" data-i18n="nav.fork">Fork &amp; Test</a>
+      <a href="https://github.com/marcoand75/omnimcp-studio" class="nav-link" data-i18n="nav.studio" target="_blank" rel="noopener noreferrer">OmniMCP-Studio</a>
+      <a href="https://github.com/marcoand75/omnimcp" class="nav-link" data-i18n="nav.github" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+    <div class="nav-actions">
+      <button id="langBtn" class="ctrl-btn lang-btn" type="button" aria-label="Passa all'inglese" title="Passa all'inglese" hidden>
+        <span data-lang-code="it" lang="it">IT</span><span class="lang-divider">/</span><span data-lang-code="en" lang="en">EN</span>
+      </button>
+      <button id="themeBtn" class="ctrl-btn theme-btn" type="button" aria-label="Attiva il tema chiaro" title="Attiva il tema chiaro" aria-pressed="false" hidden>
+        <span class="theme-icon" aria-hidden="true"></span><span class="theme-text">Scuro</span>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<main id="main-content">
+
+  <!-- ===== HERO ===== -->
+  <section class="hero wrap reveal">
+    <div>
+      <span class="hero-kicker"><span class="it">Motore di OmniMCP-Studio · Python 3.12+</span><span class="en">Core Engine for OmniMCP-Studio · Python 3.12+</span></span>
+      <h1>OmniMCP <span class="accent">Engine</span></h1>
+      <p class="lead">
+        <span class="it">Il motore semantico personalizzato alla base di <a href="https://github.com/marcoand75/omnimcp-studio" target="_blank" rel="noopener noreferrer">OmniMCP-Studio</a>: un singolo strumento <code>semantic_router</code> al posto di decine di schemi MCP, con ricerca vettoriale Qdrant, avvio lazy via ZeroMQ e offload dei risultati pesanti.</span>
+        <span class="en">The customized semantic router engine powering <a href="https://github.com/marcoand75/omnimcp-studio" target="_blank" rel="noopener noreferrer">OmniMCP-Studio</a>: a single <code>semantic_router</code> tool replacing dozens of MCP schemas, featuring Qdrant vector search, lazy ZeroMQ lifecycle, and heavy payload offloading.</span>
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/marcoand75/omnimcp-studio" target="_blank" rel="noopener noreferrer"><span class="it">Apri OmniMCP-Studio</span><span class="en">Open OmniMCP-Studio</span></a>
+        <a class="btn ghost" href="operations.html"><span class="it">Esplora le 9 operazioni</span><span class="en">Explore 9 operations</span></a>
+        <a class="btn ghost" href="architecture.html"><span class="it">Architettura interna</span><span class="en">Internal architecture</span></a>
+      </div>
+      <div class="badges">
+        <span class="badge"><b>Core for</b> OmniMCP-Studio</span>
+        <span class="badge"><b>FastMCP</b> 2.13+</span>
+        <span class="badge"><b>Qdrant</b> Vector</span>
+        <span class="badge"><b>ZeroMQ</b> inproc</span>
+        <span class="badge"><b>MIT</b> License</span>
+      </div>
+    </div>
+    <div class="hero-face-wrap reveal" style="transition-delay:.15s">
+      <div class="hero-face-frame">
+        <img src="assets/img/omnimcp-hero.svg" width="640" height="440" alt="Confronto tra approccio MCP tradizionale (60K token) e OmniMCP semantic_router (500 token)">
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== OMNIMCP-STUDIO PRIMARY APP ===== -->
+  <section id="studio" class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <h2><span class="it">Applicazione principale: OmniMCP-Studio</span><span class="en">Primary application: OmniMCP-Studio</span></h2>
+      </div>
+      <p class="section-lead"><span class="it">Questo motore nasce ed è stato migliorato rispetto al repository ufficiale <code>milkymap/omnimcp</code> per alimentare OmniMCP-Studio come dipendenza vendored (<code>vendor/omnimcp</code>).</span><span class="en">This engine was forked and enhanced over upstream <code>milkymap/omnimcp</code> specifically to power OmniMCP-Studio as its vendored core (<code>vendor/omnimcp</code>).</span></p>
+    </div>
+
+    <div class="grid g2 reveal-stagger">
+      <article class="fork-card">
+        <div class="fork-lineage">
+          <span class="fork-up">engine: marcoand75/omnimcp (vendor/omnimcp)</span>
+          <span class="fork-down">↳ marcoand75/omnimcp-studio (PySide6 Control UI · v1.0.0)</span>
+        </div>
+        <h3><span class="it">Interfaccia desktop completa per Windows</span><span class="en">Full Windows desktop control center</span></h3>
+        <p><span class="it">OmniMCP-Studio gestisce dashboard con statistiche per server, editor validato di <code>mcp-servers.json</code> / <code>.env</code> / <code>mcp-servers.env</code>, indicizzazione, avvio/arresto multi-client HTTP, log live e primo avvio guidato.</span><span class="en">OmniMCP-Studio provides a live dashboard with per-server stats, validated editors for <code>mcp-servers.json</code> / <code>.env</code> / <code>mcp-servers.env</code>, indexing, multi-client HTTP service control, live logs, and guided setup.</span></p>
+        <div class="chips"><span class="chip is-teal">PySide6</span><span class="chip is-cyan">Windows 10/11</span><span class="chip">Multi-Client HTTP</span><span class="chip">MIT</span></div>
+        <div class="cta">
+          <a class="btn primary sm" href="https://github.com/marcoand75/omnimcp-studio" target="_blank" rel="noopener noreferrer"><span class="it">Repository Studio</span><span class="en">Studio Repository</span></a>
+          <a class="btn ghost sm" href="https://github.com/marcoand75/omnimcp-studio/releases" target="_blank" rel="noopener noreferrer"><span class="it">Download Releases</span><span class="en">Download Releases</span></a>
+          <a class="btn ghost sm" href="https://github.com/marcoand75/omnimcp-studio/tree/main/docs" target="_blank" rel="noopener noreferrer"><span class="it">Documentazione</span><span class="en">Docs</span></a>
+        </div>
+      </article>
+
+      <article class="card">
+        <h3><span class="it">Perché questo motore è stato personalizzato</span><span class="en">Why this engine was customized</span></h3>
+        <div class="rows">
+          <div class="row"><span class="r-label"><span class="it">Compatibilità Windows</span><span class="en">Windows Compatibility</span></span><span class="r-value mono">SelectorEventLoop</span></div>
+          <div class="row"><span class="r-label"><span class="it">Gestione segreti separata</span><span class="en">Split Secrets</span></span><span class="r-value mono">MCP_ENV_FILE + {env:VAR}</span></div>
+          <div class="row"><span class="r-label"><span class="it">Stati osservabili in UI</span><span class="en">UI Observable States</span></span><span class="r-value mono">stopped / running / failed</span></div>
+          <div class="row"><span class="r-label"><span class="it">Provider AI locali &amp; cloud</span><span class="en">Local &amp; Cloud AI</span></span><span class="r-value mono">NIM / vLLM / Ollama</span></div>
+          <div class="row"><span class="r-label"><span class="it">Log puliti per console live</span><span class="en">Clean Live Console Logs</span></span><span class="r-value mono">stderr + NO_COLOR</span></div>
+        </div>
+        <div class="cta">
+          <a class="btn ghost sm" href="changelog.html"><span class="it">Vedi tutte le modifiche dall'upstream</span><span class="en">See all changes from upstream</span></a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== LIVE METRICS ===== -->
+  <section id="metriche" class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <h2><span class="it">Il motore in numeri</span><span class="en">Engine at a glance</span></h2>
+      </div>
+      <p class="section-lead"><span class="it">Metriche verificate sul codice sorgente e sulla suite di test locale (<code>tools/site_update.ps1</code>).</span><span class="en">Verified metrics computed from the source tree and local test suite (<code>tools/site_update.ps1</code>).</span></p>
+    </div>
+    <div class="stats-row reveal" style="transition-delay:.1s">
+      <div class="stat"><b data-stat="operations" data-key="operations" data-count="9">9</b><span><span class="it">operazioni router</span><span class="en">router operations</span></span></div>
+      <div class="stat"><b data-stat="transports" data-key="transports" data-count="2">2</b><span><span class="it">trasporti (http / stdio)</span><span class="en">transports (http / stdio)</span></span></div>
+      <div class="stat"><b data-stat="srcFiles" data-key="srcFiles" data-count="22">22</b><span><span class="it">moduli Python</span><span class="en">Python modules</span></span></div>
+      <div class="stat"><b data-stat="testCases" data-key="testCases" data-count="26">26</b><span><span class="it">test pytest passati</span><span class="en">passing pytest tests</span></span></div>
+    </div>
+  </section>
+
+  <!-- ===== TOKEN SCALE COMPARISON ===== -->
+  <section id="confronto" class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <h2><span class="it">Impatto sul contesto LLM</span><span class="en">Context window impact</span></h2>
+      </div>
+      <p class="section-lead"><span class="it">Con 66 tool su 4 server (GitHub, Slack, Filesystem, Database), le definizioni tradizionali occupano ~60K token prima ancora del primo prompt.</span><span class="en">Across 66 tools on 4 servers (GitHub, Slack, Filesystem, Database), traditional definitions consume ~60K tokens before the first prompt.</span></p>
+    </div>
+
+    <div class="scale-chart reveal">
+      <div class="scale-row">
+        <div class="scale-label">
+          <b><span class="it">MCP Tradizionale</span><span class="en">Traditional MCP</span></b>
+          <span><span class="it">58–66 schemi caricati subito</span><span class="en">58–66 schemas loaded upfront</span></span>
+        </div>
+        <div class="scale-track"><div class="scale-fill is-danger" style="width:100%"></div></div>
+        <div class="scale-val">~60,000 tok</div>
+      </div>
+      <div class="scale-row">
+        <div class="scale-label">
+          <b><span class="it">OmniMCP + Risultati</span><span class="en">OmniMCP + Search hits</span></b>
+          <span><span class="it">Router + 3–5 schemi rilevanti</span><span class="en">Router + 3–5 relevant schemas</span></span>
+        </div>
+        <div class="scale-track"><div class="scale-fill" style="width:6%"></div></div>
+        <div class="scale-val">~3,000 tok</div>
+      </div>
+      <div class="scale-row">
+        <div class="scale-label">
+          <b><span class="it">Definizione <code>semantic_router</code></span><span class="en"><code>semantic_router</code> schema</span></b>
+          <span><span class="it">Immutabile → prompt cache intatta</span><span class="en">Immutable → prompt cache intact</span></span>
+        </div>
+        <div class="scale-track"><div class="scale-fill" style="width:1.5%"></div></div>
+        <div class="scale-val">~500 tok</div>
+      </div>
+    </div>
+
+    <div class="callout-grid reveal-stagger" style="margin-top:20px">
+      <article class="callout">
+        <h3><span class="it">Prompt Cache Intatta</span><span class="en">Intact Prompt Cache</span></h3>
+        <p><span class="it">La firma del tool esposto all'LLM non cambia mai durante la conversazione: gli schemi richiesti arrivano come testo nei risultati, senza invalidare la cache.</span><span class="en">The exposed tool signature never mutates mid-conversation: requested schemas arrive as text messages, preserving prompt caches.</span></p>
+      </article>
+      <article class="callout">
+        <h3><span class="it">Meno Allucinazioni</span><span class="en">Fewer Hallucinations</span></h3>
+        <p><span class="it">Invece di scegliere tra 50+ nomi simili, il modello valuta solo i 3–5 tool restituiti dalla ricerca vettoriale e legge lo schema esatto prima di eseguire.</span><span class="en">Instead of picking among 50+ similar names, the model inspects only the 3–5 vector matches and reads the exact schema before running.</span></p>
+      </article>
+      <article class="callout">
+        <h3><span class="it">Compatibile OpenAI &amp; Locali</span><span class="en">OpenAI &amp; Local Ready</span></h3>
+        <p><span class="it">Supporta OpenAI ufficiale, NVIDIA NIM, vLLM e Ollama con override separati per Embedding, Descriptor e Vision, più fallback JSON automatico.</span><span class="en">Works with official OpenAI, NVIDIA NIM, vLLM, and Ollama with per-service overrides for Embedding, Descriptor, and Vision plus JSON fallback.</span></p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== INTERACTIVE PIPELINE ===== -->
+  <section id="pipeline" class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <h2><span class="it">Flussi di esecuzione</span><span class="en">Execution pipelines</span></h2>
+      </div>
+      <p class="section-lead"><span class="it">Seleziona uno scenario per vedere i quattro stadi attraversati da una richiesta reale nel motore.</span><span class="en">Select a scenario to inspect the four stages traversed by a live request inside the engine.</span></p>
+    </div>
+
+    <div class="pipeline-box reveal" data-pipeline>
+      <div class="tab-bar" role="tablist" aria-label="Scenari operativi OmniMCP">
+        <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="pipe-disc" id="pipebtn-disc" type="button" data-pipe-btn="disc"><span class="it">1. Discovery &amp; Esecuzione</span><span class="en">1. Discovery &amp; Execution</span></button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="pipe-bg" id="pipebtn-bg" type="button" data-pipe-btn="bg"><span class="it">2. Coda Background</span><span class="en">2. Background Queue</span></button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="pipe-off" id="pipebtn-off" type="button" data-pipe-btn="off"><span class="it">3. Content Offloading</span><span class="en">3. Content Offloading</span></button>
+      </div>
+
+      <div class="tab-panel active" role="tabpanel" id="pipe-disc" aria-labelledby="pipebtn-disc" data-pipe-panel="disc">
+        <div class="pipeline-stages">
+          <div class="pipeline-stage">
+            <span class="pipeline-stage-num">01 · Search</span>
+            <b><code>search_tools(query)</code></b>
+            <p><span class="it">Converte la query in embedding (con <code>enhanced=false</code> di default per preservare i termini tecnici) e interroga Qdrant.</span><span class="en">Embeds the query (<code>enhanced=false</code> by default to preserve technical terms) and queries Qdrant.</span></p>
+          </div>
+          <div class="pipeline-stage">
+            <span class="pipeline-stage-num">02 · Inspect</span>
+            <b><code>get_tool_details</code></b>
+            <p><span class="it">Recupera il JSON Schema completo, gli argomenti obbligatori, lo stato runtime del server e l'eventuale flag <code>blocked</code>.</span><span class="en">Fetches the full JSON Schema, required arguments, server runtime state, and any <code>blocked</code> flag.</span></p>
+          </div>
+          <div class="pipeline-stage">
+            <span class="pipeline-stage-num">03 · Auto-Start</span>
+            <b><code>execute_tool</code></b>
+            <p><span class="it">Con <code>MCP_TOOL_AUTOSTART=true</code> avvia il server sotto lock per-server se fermo e instrada via ZeroMQ <code>inproc://</code>.</span><span class="en">With <code>MCP_TOOL_AUTOSTART=true</code>, starts the server under a per-server lock if stopped and routes via ZeroMQ <code>inproc://</code>.</span></p>
+          </div>
+          <div class="pipeline-stage">
+            <span class="pipeline-stage-num">04 · Output</span>
+            <b><span class="it">Risultato filtrato</span><span class="en">Processed output</span></b>
+            <p><span class="it">Restituisce il contenuto direttamente oppure lo chunka e salva su disco se supera <code>MAX_RESULT_TOKENS</code>.</span><span class="en">Returns payload inline or chunks and offloads it to disk when exceeding <code>MAX_RESULT_TOKENS</code>.</span></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="pipe-bg" aria-labelledby="pipebtn-bg" data-pipe-panel="bg" hidden>
+        <div class="pipeline-stages">
+          <div class="pipeline-stage">
+            <span class="pipeline-stage-num">01 · Enqueue</span>
+            <b><code>in_background=true</code></b>
+            <p><span class="it">Genera un <code>task_id</code> UUID, lo registra in <code>queued_tasks</code> e lo accoda in <code>asyncio.PriorityQueue</code>.</span><span class="en">Generates a UUID <code>task_id</code>, registers it in <code>queued_tasks</code>, and enqueues it in <code>asyncio.PriorityQueue</code>.</span></p>
+          </div>
+          <div class="pipeline-stage">
+            <span class="pipeline-stage-num">02 · Dispatch</span>
+            <b><span class="it">Pool Subscriber</span><span class="en">Subscriber Pool</span></b>
+            <p><span class="it">I worker estraggono i task per priorità (numeri più bassi prima) e passano il tracking a <code>background_tasks</code> senza gap.</span><span class="en">Subscribers dequeue tasks by priority (lower runs first) and hand off tracking to <code>background_tasks</code> atomically.</span></p>
+          </div>
+          <div class="pipeline-stage">
+            <span class="pipeline-stage-num">03 · Poll</span>
+            <b><code>poll_task_result</code></b>
+            <p><span class="it">Risponde <em>still running</em> anche mentre il task attende in coda, senza bloccare la conversazione dell'LLM.</span><span class="en">Reports <em>still running</em> even while queued, keeping the LLM conversation completely non-blocking.</span></p>
+          </div>
+          <div class="pipeline-stage">
+            <span class="pipeline-stage-num">04 · Cleanup</span>
+            <b><span class="it">Consegna &amp; Rimozione</span><span class="en">Deliver &amp; Prune</span></b>
+            <p><span class="it">Processa l'output tramite <code>ContentManager</code>, restituisce i blocchi risultanti e rimuove il task completato.</span><span class="en">Processes output through <code>ContentManager</code>, returns the content blocks, and prunes the completed task.</span></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="pipe-off" aria-labelledby="pipebtn-off" data-pipe-panel="off" hidden>
+        <div class="pipeline-stages">
+          <div class="pipeline-stage">
+            <span class="pipeline-stage-num">01 · Measure</span>
+            <b><code>tiktoken cl100k</code></b>
+            <p><span class="it">Misura i token di ogni blocco testo; sotto la soglia il contenuto resta intatto, sopra viene suddiviso in chunk.</span><span class="en">Counts tokens on every text block; below threshold it passes through untouched, above it is split into chunks.</span></p>
+          </div>
+          <div class="pipeline-stage">
+            <span class="pipeline-stage-num">02 · Vision</span>
+            <b><code>DESCRIBE_IMAGES</code></b>
+            <p><span class="it">Le immagini vengono salvate su disco e descritte tramite modello vision (opzionale), evitando kilobyte di base64 nel prompt.</span><span class="en">Images are stored on disk and described via vision model (optional), keeping raw base64 out of the prompt.</span></p>
+          </div>
+          <div class="pipeline-stage">
+            <span class="pipeline-stage-num">03 · Persist</span>
+            <b><code>ref_id</code> UTF-8</b>
+            <p><span class="it">Salvataggio sicuro in <code>TOOL_OFFLOADED_DATA_PATH</code> con encoding UTF-8 e validazione anti path-traversal su <code>ref_id</code>.</span><span class="en">Saved safely in <code>TOOL_OFFLOADED_DATA_PATH</code> with UTF-8 encoding and path-traversal validation on <code>ref_id</code>.</span></p>
+          </div>
+          <div class="pipeline-stage">
+            <span class="pipeline-stage-num">04 · Fetch</span>
+            <b><code>get_content</code></b>
+            <p><span class="it">Recupera il payload completo oppure singoli frammenti <code>chunk_index</code>, immagini o audio originali su richiesta.</span><span class="en">Retrieves full content or specific <code>chunk_index</code> slices, original images, or audio blocks on demand.</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== QUICK START & NAVIGATION ===== -->
+  <section id="quickstart" class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <h2><span class="it">Avvio rapido &amp; sezioni</span><span class="en">Quick start &amp; sections</span></h2>
+      </div>
+      <p class="section-lead"><span class="it">Installa con <code>uv</code>, indicizza i server configurati ed esponi il router via HTTP o stdio.</span><span class="en">Install with <code>uv</code>, index configured servers, and serve the router over HTTP or stdio.</span></p>
+    </div>
+
+    <div class="panel reveal">
+      <div class="panel-h">
+        <span class="chip is-teal">CLI</span>
+        <strong class="mono">omnimcp index &amp;&amp; omnimcp serve</strong>
+      </div>
+      <div class="panel-b">
+        <pre data-copy>uv sync
+uv run --env-file .env omnimcp index --config-path mcp-servers.json
+uv run --env-file .env omnimcp serve --config-path mcp-servers.json --transport http --host 0.0.0.0 --port 8000</pre>
+      </div>
+    </div>
+
+    <div class="link-grid reveal-stagger" style="margin-top:20px">
+      <a class="link-card" href="architecture.html">
+        <span><b><span class="it">Architettura &amp; Topologia</span><span class="en">Architecture &amp; Topology</span></b><br><span class="small"><span class="it">Mappa interattiva a 5 livelli, ZeroMQ e ciclo di vita</span><span class="en">5-layer interactive map, ZeroMQ &amp; lifecycle</span></span></span>
+        <span class="pill">→</span>
+      </a>
+      <a class="link-card" href="operations.html">
+        <span><b><span class="it">Operazioni &amp; Riferimento CLI</span><span class="en">Operations &amp; CLI Reference</span></b><br><span class="small"><span class="it">Catalogo filtrabile delle 9 operazioni e comandi</span><span class="en">Filterable 9-operation catalog &amp; commands</span></span></span>
+        <span class="pill">→</span>
+      </a>
+      <a class="link-card" href="configuration.html">
+        <span><b><span class="it">Configurazione &amp; Provider AI</span><span class="en">Configuration &amp; AI Providers</span></b><br><span class="small"><span class="it">OpenAI, NVIDIA NIM, vLLM, Qdrant e {env:VAR}</span><span class="en">OpenAI, NVIDIA NIM, vLLM, Qdrant &amp; {env:VAR}</span></span></span>
+        <span class="pill">→</span>
+      </a>
+      <a class="link-card" href="changelog.html">
+        <span><b><span class="it">Fork Lineage, Studio &amp; Test</span><span class="en">Fork Lineage, Studio &amp; Tests</span></b><br><span class="small"><span class="it">Miglioramenti dall'upstream e 26 test pytest</span><span class="en">Upstream improvements &amp; 26 pytest tests</span></span></span>
+        <span class="pill">→</span>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="row wrap">
+    <span>OmniMCP Engine — <span data-i18n="footer.built">Sito statico bilingue senza build step.</span></span>
+    <span>
+      <a href="https://marcoand75.github.io/" class="pill" data-i18n="footer.hub">← marcoand75.github.io</a>
+      <a href="https://github.com/marcoand75/omnimcp-studio" class="pill" data-i18n="footer.studio" target="_blank" rel="noopener noreferrer">OmniMCP-Studio</a>
+      <a href="https://github.com/marcoand75/omnimcp" target="_blank" rel="noopener noreferrer"><span class="pill" data-i18n="footer.source">Repository GitHub</span></a>
+      <span class="pill" data-i18n="footer.license">MIT</span>
+    </span>
+  </div>
+</footer>
+
+<script src="assets/stats.js"></script>
+<script src="assets/i18n.js" type="module"></script>
+<script src="assets/site.js" type="module"></script>
+</body>
+</html>

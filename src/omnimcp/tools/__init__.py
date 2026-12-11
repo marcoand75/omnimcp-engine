@@ -1,4 +1,4 @@
-# Tools package for Pulsar MCP
+# Tools package for OmniMCP
 
 from .search_tools import SearchTools
 from .get_server_info import GetServerInfoTool
@@ -19,5 +19,5 @@ __all__ = [
     "ListRunningServersTool",
     "ExecuteToolTool",
     "PollTaskResultTool",
-    "GetContentTool"
+    "GetContentTool",
 ]

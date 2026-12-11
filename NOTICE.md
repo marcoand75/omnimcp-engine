@@ -9,10 +9,12 @@ This repository is a **modified snapshot** of
 
 ## Modifiche rispetto all'upstream / Changes from upstream
 
-- `src/omnimcp/__init__.py`: on Windows the asyncio event loop is set to
-  `WindowsSelectorEventLoopPolicy()` before `asyncio.run(...)` in the `index` and
-  `serve` commands, removing the pyzmq `RuntimeWarning`
-  ("Proactor event loop does not implement add_reader...").
+- **Windows asyncio compatibility** (`src/omnimcp/__init__.py`): on Windows, `WindowsSelectorEventLoopPolicy()` is set before `asyncio.run(...)` in `index` and `serve`, eliminating the pyzmq `RuntimeWarning` caused by `ProactorEventLoop`.
+- **OpenAI-compatible & multi-provider support** (`src/omnimcp/settings.py`, `src/omnimcp/services/`): added `OPENAI_BASE_URL`, per-service overrides (`EMBEDDING_*`, `DESCRIPTOR_*`, `VISION_*`), optional `OPENAI_API_KEY` for local unauthenticated servers, structured output JSON fallback (`DESCRIPTOR_STRUCTURED_OUTPUT`), `EMBEDDING_SEND_DIMENSIONS`, and asymmetric `EMBEDDING_QUERY_INPUT_TYPE` / `EMBEDDING_DOCUMENT_INPUT_TYPE`.
+- **Environment & secrets handling** (`src/omnimcp/__init__.py`, `src/omnimcp/utilities.py`): added `OMNIMCP_ENV_FILE`, `MCP_ENV_FILE`, `{env:VAR}` placeholder expansion in `mcp-servers.json`, and UTF-8 file I/O across config and content storage.
+- **Engine reliability & lifecycle** (`src/omnimcp/mcp_engine.py`, `src/omnimcp/utilities.py`, `src/omnimcp/services/index.py`): explicit server state tracking (`stopped`/`starting`/`running`/`failed`), per-server startup locking, `MCP_TOOL_AUTOSTART` on `execute_tool`, transient error backoff (`MCP_SERVER_MAX_LOOP_ERRORS`), queued background task status tracking, paginated MCP tool discovery (`nextCursor`), and multi-page Qdrant server deletion.
+- **Gateway & tool fixes** (`src/omnimcp/mcp_server.py`, `src/omnimcp/tools/`, `src/omnimcp/services/content_manager.py`): `enhanced=false` default on `search_tools`, valid nullable JSON schemas, `ListServerToolsTool` pagination (`limit`, `offset`), safe `ref_id` path validation, consistent tool guidance, and clean stderr logging/startup banner.
+- **Documentation & tests** (`README.md`, `assets/*.svg`, `tests/`): added local SVG architecture diagrams, updated environment/configuration reference, and added an automated `pytest` test suite.
 
 ## Compatibilità licenza / License compatibility
 

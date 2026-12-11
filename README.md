@@ -6,15 +6,20 @@
 
 *Discover and execute tools across multiple MCP servers without context bloat*
 
-[![PyPI](https://img.shields.io/pypi/v/omnimcp.svg)](https://pypi.org/project/omnimcp)
-[![License](https://img.shields.io/github/license/milkymap/omnimcp.svg)](https://github.com/milkymap/omnimcp/blob/main/LICENSE)
-[![Tests](https://github.com/milkymap/omnimcp/actions/workflows/tests.yml/badge.svg)](https://github.com/milkymap/omnimcp/actions)
+[![Release](https://img.shields.io/github/v/release/marcoand75/omnimcp?label=Release)](https://github.com/marcoand75/omnimcp/releases)
+[![License](https://img.shields.io/github/license/marcoand75/omnimcp)](https://github.com/marcoand75/omnimcp/blob/main/LICENSE)
+[![CI](https://github.com/marcoand75/omnimcp/actions/workflows/ci.yml/badge.svg)](https://github.com/marcoand75/omnimcp/actions/workflows/ci.yml)
+[![Website](https://img.shields.io/badge/Docs-marcoand75.github.io%2Fomnimcp-37d4a0)](https://marcoand75.github.io/omnimcp/)
+[![OmniMCP-Studio](https://img.shields.io/badge/App-OmniMCP--Studio-ffa940)](https://github.com/marcoand75/omnimcp-studio)
 
 </div>
 
 ---
 
-![alt text](omnimcp.jpeg)
+![OmniMCP Semantic Router Overview](assets/omnimcp-hero.svg)
+
+> **Primary Application — [OmniMCP-Studio](https://github.com/marcoand75/omnimcp-studio):**
+> This repository (`marcoand75/omnimcp`) is the customized, hardened semantic router engine built specifically to power **[OmniMCP-Studio](https://github.com/marcoand75/omnimcp-studio)** (PySide6 desktop control center, [Releases](https://github.com/marcoand75/omnimcp-studio/releases)) as a vendored core (`vendor/omnimcp`). See [NOTICE.md](NOTICE.md) for all modifications over upstream `milkymap/omnimcp`.
 
 ---
 
@@ -69,11 +74,12 @@ From ~60K tokens to ~3K. Access to everything, cost of almost nothing.
 OmniMCP uses the **meta-tool pattern**, similar to Claude Code's Agent Skills system. Instead of exposing dozens of individual tools, it exposes a single `semantic_router` meta-tool that acts as a gateway to your entire MCP ecosystem.
 
 ### Progressive Disclosure Workflow
-![alt text](omnimcp_tool_search.jpeg)
 
+![OmniMCP Progressive Disclosure Workflow](assets/omnimcp-progressive-disclosure.svg)
 
 ### Architecture & Request Flow
-![alt text](omnimcp_flow.jpeg)
+
+![OmniMCP Architecture and Request Flow](assets/omnimcp-architecture-flow.svg)
 
 ### How It Works
 
@@ -185,7 +191,7 @@ With OmniMCP: Discover → Execute → Coordinate. Seamlessly.
 ## Installation
 
 ```bash
-uv pip install omnimcp // or uv add omnimcp 
+uv pip install omnimcp  # or: uv add omnimcp
 ```
 
 ## Configuration
@@ -194,12 +200,16 @@ uv pip install omnimcp // or uv add omnimcp
 
 OmniMCP requires several environment variables to operate. You must configure these before running `index` or `serve` commands.
 
-**Required variables:**
+**Core variables:**
 
-| Variable | Description | Example |
-|----------|-------------|---------|
-| `OPENAI_API_KEY` | OpenAI API key for embeddings and descriptions | `sk-proj-...` |
-| `TOOL_OFFLOADED_DATA_PATH` | Path for storing offloaded content (large results, images) | `/path/to/tool_offloaded_data` |
+| Variable | Description | Default / Example |
+|----------|-------------|-------------------|
+| `CONFIG_PATH` | Path to `mcp-servers.json` | `./mcp-servers.json` |
+| `TOOL_OFFLOADED_DATA_PATH` | Path for storing offloaded content (large results, images, audio) | `./tool_offloaded_data` |
+| `OPENAI_API_KEY` | OpenAI API key (optional for local OpenAI-compatible endpoints without auth) | `sk-proj-...` |
+| `OPENAI_BASE_URL` | Base URL for any OpenAI-compatible API (NVIDIA NIM, vLLM, Ollama, LiteLLM, etc.) | Official OpenAI |
+| `OMNIMCP_ENV_FILE` | Path to a custom `.env` file loaded before CLI/settings resolution | `.env` |
+| `MCP_ENV_FILE` | Dedicated `.env` file for downstream MCP server secrets (`{env:VAR}`) | `./mcp-servers.env` |
 
 **Qdrant connection (choose ONE mode):**
 
@@ -210,16 +220,33 @@ OmniMCP requires several environment variables to operate. You must configure th
 | **Remote server** | `QDRANT_URL=http://localhost:6333` | Docker or self-hosted Qdrant |
 | **Qdrant Cloud** | `QDRANT_URL=https://xxx.qdrant.io`<br>`QDRANT_API_KEY=your-api-key` | Managed Qdrant Cloud |
 
-**Optional variables (with defaults):**
+**Model & OpenAI-compatible provider settings (optional, with defaults):**
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `EMBEDDING_MODEL_NAME` | `text-embedding-3-small` | OpenAI embedding model |
-| `DESCRIPTOR_MODEL_NAME` | `gpt-4.1-mini` | Model for generating tool descriptions |
-| `VISION_MODEL_NAME` | `gpt-4.1-mini` | Model for describing images |
-| `MAX_RESULT_TOKENS` | `5000` | Chunk threshold for large results |
-| `DESCRIBE_IMAGES` | `true` | Use vision to describe images |
-| `DIMENSIONS` | `1024` | Embedding dimensions |
+| `EMBEDDING_MODEL_NAME` | `text-embedding-3-small` | Embedding model name |
+| `DESCRIPTOR_MODEL_NAME` | `gpt-4.1-mini` | Chat model for generating tool/server descriptions |
+| `VISION_MODEL_NAME` | `gpt-4.1-mini` | Vision model for describing images |
+| `DIMENSIONS` | `1024` | Vector embedding dimensions |
+| `EMBEDDING_API_KEY` / `EMBEDDING_BASE_URL` | Falls back to `OPENAI_*` | Per-service override for embeddings |
+| `DESCRIPTOR_API_KEY` / `DESCRIPTOR_BASE_URL` | Falls back to `OPENAI_*` | Per-service override for descriptor chat |
+| `VISION_API_KEY` / `VISION_BASE_URL` | Falls back to `OPENAI_*` | Per-service override for vision descriptions |
+| `DESCRIPTOR_STRUCTURED_OUTPUT` | `true` | Set `false` for endpoints lacking `json_schema` structured output (uses JSON fallback) |
+| `EMBEDDING_SEND_DIMENSIONS` | `true` | Set `false` for embedding models that reject the `dimensions` parameter |
+| `EMBEDDING_QUERY_INPUT_TYPE` | *(unset)* | Asymmetric embedding `input_type` for queries (e.g. `query`) |
+| `EMBEDDING_DOCUMENT_INPUT_TYPE` | *(unset)* | Asymmetric embedding `input_type` for documents (e.g. `passage`) |
+
+**Runtime & server behavior (optional, with defaults):**
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `TRANSPORT` | `http` | Server transport (`http` or `stdio`) |
+| `HOST` / `PORT` | `localhost` / `8000` | HTTP bind host and port |
+| `INDEX_NAME` | `omnimcp_idx` | Qdrant collection name |
+| `MAX_RESULT_TOKENS` | `5000` | Chunk threshold for offloading large text outputs |
+| `DESCRIBE_IMAGES` | `true` | Use vision model to describe offloaded images |
+| `MCP_TOOL_AUTOSTART` | `true` | Automatically start a stopped server when `execute_tool` is called |
+| `MCP_SERVER_MAX_LOOP_ERRORS` | `10` | Consecutive transient loop errors tolerated before shutting down a server |
 
 **Setup methods:**
 
@@ -387,7 +414,7 @@ You can mix both transport types in a single config:
 | `ignore` | boolean | If true, skip indexing this server entirely (default: false) |
 | `overwrite` | boolean | If true, force re-index even if already indexed (default: false) |
 
-**Note:** You must specify either `command` (stdio) OR `url` (HTTP), but not both. The transport type is auto-detected based on which field is present.
+**Note:** You must specify either `command` (stdio) OR `url` (HTTP), but not both. The transport type is auto-detected based on which field is present. You can also reference secrets anywhere in `mcp-servers.json` using `{env:VAR}` placeholders, which are expanded at load time from environment variables or `MCP_ENV_FILE`.
 
 **2. Set environment variables**:
 
@@ -485,19 +512,18 @@ uvx omnimcp serve --config-path mcp-servers.json --transport stdio
 3. **Start serving** - Client launches OmniMCP automatically via stdio
 
 **Example client config** (`claude_desktop_config.json`):
-```json
+```jsonc
 {
   "mcpServers": {
     "omnimcp": {
       "command": "uvx",
       "args": ["omnimcp", "serve"],
       "env": {
-        "CONFIG_PATH": "/path/mcp/config/file",
-        "TRANSPORT": "stdio|http",
+        "CONFIG_PATH": "/path/to/mcp-servers.json",
+        "TRANSPORT": "stdio",
         "OPENAI_API_KEY": "sk-...",
         "QDRANT_DATA_PATH": "/path/to/qdrant_data",
         "TOOL_OFFLOADED_DATA_PATH": "/path/to/tool_offloaded_data"
-        // add other env keys
       }
     }
   }
@@ -536,9 +562,11 @@ This means `uv` is not installed or not in your PATH. [Detailed troubleshooting 
    ```
 
 3. **Use absolute path** in config (find with `which uvx`):
-   ```json
-   "command": "/Users/you/.local/bin/uvx"  // macOS
-   "command": "C:\\Users\\you\\.local\\bin\\uvx.exe"  // Windows
+   ```jsonc
+   // macOS / Linux
+   "command": "/Users/you/.local/bin/uvx"
+   // Windows
+   "command": "C:\\Users\\you\\.local\\bin\\uvx.exe"
    ```
 
 **Alternative: Use mcp-remote for HTTP mode**
@@ -550,7 +578,7 @@ If `uvx` issues persist, run OmniMCP via HTTP and connect through `mcp-remote`:
 uvx omnimcp serve --config-path mcp-servers.json --transport http --port 8000
 ```
 
-```json
+```jsonc
 // Claude Desktop config
 {
   "mcpServers": {
@@ -570,16 +598,13 @@ OmniMCP exposes a single `semantic_router` tool that acts as a gateway to your e
 
 ```
 search_tools("read CSV files and analyze data")
-    → Returns: filesystem.read_file, database.query (ranked by relevance)
+    → Returns: filesystem.read_file, database.query (ranked by relevance, enhanced=false by default)
 
 get_tool_details("filesystem", "read_file")
-    → Returns: Full JSON schema with parameters
-
-manage_server("filesystem", "start")
-    → Launches the server process
+    → Returns: Full JSON schema with parameters and required arguments
 
 execute_tool("filesystem", "read_file", {"path": "/data/sales.csv"})
-    → Returns: File content (chunked if large)
+    → Auto-starts filesystem if stopped (when MCP_TOOL_AUTOSTART=true) and returns content (chunked if large)
 ```
 
 ### Operations
@@ -701,11 +726,13 @@ docker run --rm -d \
 ## Development
 
 ```bash
-git clone https://github.com/milkymap/omnimcp.git
+git clone https://github.com/marcoand75/omnimcp.git
 cd omnimcp
 uv sync
 uv run pytest
 ```
+
+Project documentation website (bilingual IT/EN, built on `SITE_STANDARD.md` v2.0): [marcoand75.github.io/omnimcp](https://marcoand75.github.io/omnimcp/) (`site/`).
 
 ## Related Research
 

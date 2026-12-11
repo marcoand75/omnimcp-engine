@@ -1,0 +1,29 @@
+# Changelog
+
+Tutte le modifiche rilevanti a **OmniMCP Engine** (`marcoand75/omnimcp`), mantenuto come motore vendored per [OmniMCP-Studio](https://github.com/marcoand75/omnimcp-studio) e derivato da [milkymap/omnimcp](https://github.com/milkymap/omnimcp).
+All notable changes to **OmniMCP Engine** (`marcoand75/omnimcp`), maintained as the vendored engine for [OmniMCP-Studio](https://github.com/marcoand75/omnimcp-studio) and derived from [milkymap/omnimcp](https://github.com/milkymap/omnimcp).
+
+## [0.2.0] - 2026-12-11
+
+### Aggiunto / Added
+- **Compatibilità multi-provider OpenAI (`settings.py`, `services/`)**: supporto a `OPENAI_BASE_URL`, override per singolo servizio (`EMBEDDING_*`, `DESCRIPTOR_*`, `VISION_*`), chiave opzionale per endpoint locali senza autenticazione, fallback JSON (`DESCRIPTOR_STRUCTURED_OUTPUT=false`) con supporto `reasoning_content`, `EMBEDDING_SEND_DIMENSIONS`, e `input_type` asimmetrici (`EMBEDDING_QUERY_INPUT_TYPE` / `EMBEDDING_DOCUMENT_INPUT_TYPE`).
+  - *EN:* **Multi-provider OpenAI compatibility**: `OPENAI_BASE_URL`, per-service API key/base URL overrides, optional API key for unauthenticated local servers, JSON fallback (`DESCRIPTOR_STRUCTURED_OUTPUT=false`) with `reasoning_content` handling, `EMBEDDING_SEND_DIMENSIONS`, and asymmetric `input_type` support.
+- **Gestione segreti & dotenv (`__init__.py`, `utilities.py`)**: supporto a `OMNIMCP_ENV_FILE`, `MCP_ENV_FILE` ed espansione dei segreti `{env:VAR}` in `mcp-servers.json`.
+  - *EN:* **Secrets & dotenv support**: added `OMNIMCP_ENV_FILE`, `MCP_ENV_FILE`, and `{env:VAR}` placeholder expansion in `mcp-servers.json`.
+- **Ciclo di vita & Auto-start (`mcp_engine.py`)**: stati espliciti (`stopped`/`starting`/`running`/`failed`), `MCP_TOOL_AUTOSTART=true`, backoff su errori transitori fino a `MCP_SERVER_MAX_LOOP_ERRORS`, lock concorrente per singolo server (`_server_start_locks`) e tracciamento atomico dei task accodati (`queued_tasks`).
+  - *EN:* **Lifecycle & Auto-start**: explicit server states, `MCP_TOOL_AUTOSTART=true`, exponential backoff for transient errors up to `MCP_SERVER_MAX_LOOP_ERRORS`, per-server startup lock, and atomic `queued_tasks` background tracking.
+- **CLI & Logging (`__init__.py`, `log.py`)**: opzione `--version`, opzioni Click unificate, errori configurazione leggibili tramite `ClickException`, `ColorFormatter` allineato con supporto `NO_COLOR`, e banner di avvio su `stderr`.
+  - *EN:* **CLI & Logging**: `--version` flag, deduplicated Click options, clean `ClickException` config errors, aligned `ColorFormatter` with `NO_COLOR`, and `stderr`-only startup banner.
+- **Suite di test (`tests/`)**: 26 test automatizzati `pytest` (settings, config UTF-8, `ContentManager`, `DescriptorService`, `EmbeddingService`, `IndexService` `:memory:`, `MCPEngine`, tool wrapper e CLI).
+  - *EN:* **Test suite (`tests/`)**: 26 automated `pytest` tests covering settings, UTF-8 config, `ContentManager`, `DescriptorService`, `EmbeddingService`, in-memory `IndexService`, `MCPEngine`, tool wrappers, and CLI.
+- **Documentazione, SVG & Sito progetto (`README.md`, `assets/`, `site/`, `NOTICE.md`)**: diagrammi SVG nativi, documentazione completa delle variabili d'ambiente e sito statico bilingue IT/EN conforme a `SITE_STANDARD.md` v2.0 con collegamenti a [OmniMCP-Studio](https://github.com/marcoand75/omnimcp-studio).
+  - *EN:* **Docs, SVGs & Project Site**: native SVG architecture diagrams, complete environment variable docs, and bilingual IT/EN static site following `SITE_STANDARD.md` v2.0 with links to [OmniMCP-Studio](https://github.com/marcoand75/omnimcp-studio).
+
+### Corretto / Fixed
+- **Windows asyncio (`__init__.py`)**: `WindowsSelectorEventLoopPolicy()` impostata prima di `asyncio.run` per eliminare il `RuntimeWarning` di `pyzmq` su Windows.
+- **Paginazione & Schema (`mcp_server.py`, `tools/`, `utilities.py`, `services/index.py`)**: corretta la paginazione in `ListServerToolsTool` (`limit`/`offset`), aggiunta paginazione `nextCursor` in `list_all_tools`, rimosso `enhanced=True` errato quando `None`, risolti i literal `\\n` in `PollTaskResultTool`, e resa multi-pagina la cancellazione `delete_server` in Qdrant.
+- **Sicurezza & UTF-8 (`content_manager.py`, `utilities.py`)**: encoding `utf-8` esplicito su Windows e validazione anti path-traversal su `ref_id`.
+- **Chiusura risorse (`descriptor.py`, `embedding.py`, `mcp_engine.py`, `utilities.py`)**: chiusura pulita di `AsyncOpenAI` in `__aexit__`, rimossa doppia chiusura `AsyncExitStack`, e preservazione dell'errore primario in `retrieve_mcp_server_tool`.
+
+## [0.1.1] - 2025
+- Baseline upstream da [milkymap/omnimcp](https://github.com/milkymap/omnimcp).

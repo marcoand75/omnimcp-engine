@@ -1,0 +1,10 @@
+{
+  "site": {
+    "name": "OmniMCP",
+    "url": "https://marcoand75.github.io/omnimcp/"
+  },
+  "analytics": {
+    "gtm": null,
+    "ga4": null
+  }
+}

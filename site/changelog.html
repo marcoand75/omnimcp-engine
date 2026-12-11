@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n-title="fork.title">Fork &amp; Validazione — OmniMCP Engine</title>
+<meta name="description" data-i18n-description="fork.meta" content="Origine upstream milkymap/omnimcp, miglioramenti locali di marcoand75/omnimcp, integrazione OmniMCP-Studio e suite pytest.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://marcoand75.github.io/omnimcp/changelog.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OmniMCP Engine">
+<meta property="og:locale" content="it_IT">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="Fork &amp; Validazione — OmniMCP Engine">
+<meta property="og:description" content="Origine upstream milkymap/omnimcp, miglioramenti locali di marcoand75/omnimcp, integrazione OmniMCP-Studio e suite pytest.">
+<meta property="og:url" content="https://marcoand75.github.io/omnimcp/changelog.html">
+<meta property="og:image" content="https://marcoand75.github.io/omnimcp/assets/img/og-cover.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fork &amp; Validazione — OmniMCP Engine">
+<meta name="twitter:description" content="Origine upstream milkymap/omnimcp, miglioramenti locali di marcoand75/omnimcp, integrazione OmniMCP-Studio e suite pytest.">
+<meta name="twitter:image" content="https://marcoand75.github.io/omnimcp/assets/img/og-cover.svg">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-section="contrib">
+<a class="skip-link" href="#main-content" data-i18n="nav.skip">Vai al contenuto</a>
+<header class="top" id="site-header">
+  <nav class="nav wrap" aria-label="Navigazione principale" data-i18n-attr="aria-label:nav.label">
+    <a href="index.html" class="brand" aria-label="OmniMCP — home">
+      <span class="brand-mark" aria-hidden="true"><span class="dot"></span></span>
+      <span class="brand-name">omni<span class="accent">mcp</span></span>
+    </a>
+    <button id="menuToggle" class="menu-toggle" type="button" aria-controls="navLinks" aria-expanded="false" aria-label="Apri il menu" title="Apri il menu" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="menu-label">Menu</span>
+    </button>
+    <div id="navLinks" class="nav-links">
+      <a href="https://marcoand75.github.io/" class="nav-link nav-hub" data-i18n="nav.hub"><span class="it">← Sito principale</span><span class="en">← Main site</span></a>
+      <a href="index.html" class="nav-link" data-i18n="nav.home">Panoramica</a>
+      <a href="architecture.html" class="nav-link" data-i18n="nav.arch">Architettura</a>
+      <a href="operations.html" class="nav-link" data-i18n="nav.ops">Operazioni &amp; CLI</a>
+      <a href="configuration.html" class="nav-link" data-i18n="nav.config">Configurazione</a>
+      <a href="changelog.html" class="nav-link active" aria-current="page" data-i18n="nav.fork">Fork &amp; Test</a>
+      <a href="https://github.com/marcoand75/omnimcp-studio" class="nav-link" data-i18n="nav.studio" target="_blank" rel="noopener noreferrer">OmniMCP-Studio</a>
+      <a href="https://github.com/marcoand75/omnimcp" class="nav-link" data-i18n="nav.github" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+    <div class="nav-actions">
+      <button id="langBtn" class="ctrl-btn lang-btn" type="button" aria-label="Passa all'inglese" title="Passa all'inglese" hidden>
+        <span data-lang-code="it" lang="it">IT</span><span class="lang-divider">/</span><span data-lang-code="en" lang="en">EN</span>
+      </button>
+      <button id="themeBtn" class="ctrl-btn theme-btn" type="button" aria-label="Attiva il tema chiaro" title="Attiva il tema chiaro" aria-pressed="false" hidden>
+        <span class="theme-icon" aria-hidden="true"></span><span class="theme-text">Scuro</span>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<main id="main-content">
+
+  <!-- ===== HERO ===== -->
+  <section class="hero wrap reveal">
+    <div>
+      <span class="hero-kicker"><span class="it">Open Source · Upstream → Fork</span><span class="en">Open Source · Upstream → Fork</span></span>
+      <h1><span class="it">Fork Lineage</span><span class="en">Fork Lineage</span> <span class="accent">&amp; Test</span></h1>
+      <p class="lead">
+        <span class="it">Origine dal progetto MIT <code>milkymap/omnimcp</code> (Ibrahima BA), estensioni ingegneristiche locali di <code>marcoand75/omnimcp</code>, integrazione vendored in OmniMCP-Studio e suite automatizzata <code>pytest</code>.</span>
+        <span class="en">Derived from MIT-licensed <code>milkymap/omnimcp</code> (Ibrahima BA), extended in <code>marcoand75/omnimcp</code>, consumed as a vendored dependency by OmniMCP-Studio, and verified by an automated <code>pytest</code> suite.</span>
+      </p>
+      <div class="badges">
+        <span class="badge"><b>MIT</b> License</span>
+        <span class="badge"><b>26</b> pytest tests</span>
+        <span class="badge"><b>OmniMCP-Studio</b> Ready</span>
+      </div>
+    </div>
+    <article class="fork-card reveal" style="transition-delay:.15s">
+      <div class="fork-lineage">
+        <span class="fork-up">upstream: milkymap/omnimcp</span>
+        <span class="fork-down">↳ marcoand75/omnimcp (OMNIMCP-Engine)</span>
+      </div>
+      <h2><span class="it">Motore vendored per OmniMCP-Studio</span><span class="en">Vendored engine for OmniMCP-Studio</span></h2>
+      <p><span class="it">Mantiene il copyright originale e la licenza MIT in <code>LICENSE</code> e documenta tutte le modifiche in <code>NOTICE.md</code>, alimentando la cartella <code>vendor/omnimcp</code> di OmniMCP-Studio.</span><span class="en">Preserves original copyright and MIT license in <code>LICENSE</code>, documents every modification in <code>NOTICE.md</code>, and powers OmniMCP-Studio's <code>vendor/omnimcp</code>.</span></p>
+      <div class="cta">
+        <a class="btn primary sm" href="https://github.com/marcoand75/omnimcp-studio" target="_blank" rel="noopener noreferrer"><span class="it">Apri OmniMCP-Studio</span><span class="en">Open OmniMCP-Studio</span></a>
+        <a class="btn ghost sm" href="https://github.com/marcoand75/omnimcp-studio/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        <a class="btn ghost sm" href="https://github.com/marcoand75/omnimcp" target="_blank" rel="noopener noreferrer">Engine Repo</a>
+        <a class="btn ghost sm" href="https://github.com/milkymap/omnimcp" target="_blank" rel="noopener noreferrer">Upstream</a>
+      </div>
+    </article>
+  </section>
+
+  <!-- ===== OMNIMCP-STUDIO INTEGRATION ===== -->
+  <section id="studio-sync" class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <h2><span class="it">Integrazione con OmniMCP-Studio</span><span class="en">OmniMCP-Studio integration</span></h2>
+      </div>
+      <p class="section-lead"><span class="it">OmniMCP-Studio è l'applicazione desktop principale che orchestra questo motore su Windows, trasformando CLI e Qdrant in un pannello di controllo completo.</span><span class="en">OmniMCP-Studio is the primary desktop application driving this engine on Windows, turning CLI and Qdrant into a full control panel.</span></p>
+    </div>
+
+    <div class="callout-grid reveal-stagger">
+      <article class="callout">
+        <h3><span class="it">Dipendenza vendored</span><span class="en">Vendored dependency</span></h3>
+        <p><span class="it">Le modifiche sviluppate in <code>OMNIMCP-Engine</code> vengono sincronizzate direttamente nella cartella <code>vendor/omnimcp</code> di <a href="https://github.com/marcoand75/omnimcp-studio" target="_blank" rel="noopener noreferrer">omnimcp-studio</a>.</span><span class="en">Improvements built in <code>OMNIMCP-Engine</code> are synced directly into <code>vendor/omnimcp</code> inside <a href="https://github.com/marcoand75/omnimcp-studio" target="_blank" rel="noopener noreferrer">omnimcp-studio</a>.</span></p>
+      </article>
+      <article class="callout">
+        <h3><span class="it">Dashboard &amp; Config Editor</span><span class="en">Dashboard &amp; Config Editor</span></h3>
+        <p><span class="it">L'interfaccia PySide6 legge gli stati del motore, gestisce <code>mcp-servers.json</code> / <code>.env</code> / <code>mcp-servers.env</code> e mostra i log in tempo reale.</span><span class="en">The PySide6 UI tracks engine states, validates <code>mcp-servers.json</code> / <code>.env</code> / <code>mcp-servers.env</code>, and streams live logs.</span></p>
+      </article>
+      <article class="callout">
+        <h3><span class="it">Distribuzione &amp; Docs</span><span class="en">Releases &amp; Docs</span></h3>
+        <p><span class="it">Pacchetti pronti su <a href="https://github.com/marcoand75/omnimcp-studio/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a> e guide dettagliate in <a href="https://github.com/marcoand75/omnimcp-studio/tree/main/docs" target="_blank" rel="noopener noreferrer">docs/</a>.</span><span class="en">Ready-to-run builds on <a href="https://github.com/marcoand75/omnimcp-studio/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a> with detailed guides under <a href="https://github.com/marcoand75/omnimcp-studio/tree/main/docs" target="_blank" rel="noopener noreferrer">docs/</a>.</span></p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== EVOLUTION ROADMAP ===== -->
+  <section id="evoluzione" class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <h2><span class="it">Evoluzione tecnica rispetto all'upstream</span><span class="en">Technical evolution over upstream</span></h2>
+      </div>
+      <p class="section-lead"><span class="it">Quattro aree principali di consolidamento introdotte in questo repository.</span><span class="en">Four main hardening milestones implemented in this repository.</span></p>
+    </div>
+
+    <div class="roadmap reveal-stagger">
+      <article class="roadmap-card">
+        <div class="roadmap-phase"><span class="roadmap-year">01 · Win32</span><span class="chip is-teal">Stable</span></div>
+        <h3><span class="it">Windows AsyncIO Fix</span><span class="en">Windows AsyncIO Fix</span></h3>
+        <p><span class="it">Imposta <code>WindowsSelectorEventLoopPolicy</code> prima di <code>asyncio.run</code> eliminando il <code>RuntimeWarning</code> di <code>pyzmq</code> su Windows.</span><span class="en">Configures <code>WindowsSelectorEventLoopPolicy</code> prior to <code>asyncio.run</code>, removing the Windows <code>pyzmq</code> warning.</span></p>
+        <div class="chips"><span class="chip">__init__.py</span></div>
+      </article>
+
+      <article class="roadmap-card">
+        <div class="roadmap-phase"><span class="roadmap-year">02 · Providers</span><span class="chip is-cyan">Flexible</span></div>
+        <h3><span class="it">Multi-Provider AI</span><span class="en">Multi-Provider AI</span></h3>
+        <p><span class="it">Override per servizio, fallback JSON per server senza <code>json_schema</code>, supporto <code>input_type</code> asimmetrico e disattivazione di <code>dimensions</code>.</span><span class="en">Per-service overrides, JSON fallback when <code>json_schema</code> is missing, asymmetric <code>input_type</code>, and optional <code>dimensions</code>.</span></p>
+        <div class="chips"><span class="chip">settings.py</span><span class="chip">descriptor.py</span></div>
+      </article>
+
+      <article class="roadmap-card">
+        <div class="roadmap-phase"><span class="roadmap-year">03 · Lifecycle</span><span class="chip is-violet">Hardened</span></div>
+        <h3><span class="it">Concorrenza &amp; Paginazione</span><span class="en">Concurrency &amp; Pagination</span></h3>
+        <p><span class="it">Lock di avvio per server, tracking atomico <code>queued_tasks</code>, paginazione reale in <code>ListServerToolsTool</code> e <code>nextCursor</code> su MCP.</span><span class="en">Per-server startup locks, atomic <code>queued_tasks</code> tracking, working pagination in <code>ListServerToolsTool</code>, and MCP <code>nextCursor</code>.</span></p>
+        <div class="chips"><span class="chip">mcp_engine.py</span><span class="chip">index.py</span></div>
+      </article>
+
+      <article class="roadmap-card">
+        <div class="roadmap-phase"><span class="roadmap-year">04 · QA</span><span class="chip is-accent">26 Tests</span></div>
+        <h3><span class="it">Sicurezza &amp; Suite Pytest</span><span class="en">Security &amp; Pytest Suite</span></h3>
+        <p><span class="it">I/O UTF-8 su Windows, validazione <code>ref_id</code> anti path-traversal, JSON Schema nullable e 26 test automatizzati in <code>tests/</code>.</span><span class="en">UTF-8 file I/O on Windows, path-traversal protection on <code>ref_id</code>, nullable JSON schemas, and 26 automated tests.</span></p>
+        <div class="chips"><span class="chip">uv run pytest</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== TEST SUITE ===== -->
+  <section id="test" class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <h2><span class="it">Verifica &amp; Suite di Test</span><span class="en">Verification &amp; Test Suite</span></h2>
+      </div>
+      <p class="section-lead"><span class="it">Eseguita con <code>uv run --frozen pytest -v</code> su Qdrant <code>:memory:</code> reale e client simulati.</span><span class="en">Verified via <code>uv run --frozen pytest -v</code> against real in-memory Qdrant and mocked network clients.</span></p>
+    </div>
+
+    <div class="process reveal">
+      <div class="process-step">
+        <div>
+          <h3><code>test_settings.py</code> &amp; <code>test_types_and_utilities.py</code></h3>
+          <p><span class="it">Validazione Qdrant (locale, <code>:memory:</code>, remoto), normalizzazione stringhe vuote, espansione <code>{env:VAR}</code>, UTF-8 e paginazione <code>list_all_tools</code>.</span><span class="en">Qdrant validation (local, <code>:memory:</code>, remote), blank-string normalization, <code>{env:VAR}</code> expansion, UTF-8, and <code>list_all_tools</code> pagination.</span></p>
+        </div>
+      </div>
+      <div class="process-step">
+        <div>
+          <h3><code>test_content_manager.py</code> &amp; <code>test_descriptor_and_embedding.py</code></h3>
+          <p><span class="it">Chunking UTF-8, blocco path traversal su <code>ref_id</code>, offload immagini/audio, fallback JSON/reasoning e parametri embedding.</span><span class="en">UTF-8 chunking, <code>ref_id</code> path-traversal blocking, image/audio offload, JSON/reasoning fallback, and embedding options.</span></p>
+        </div>
+      </div>
+      <div class="process-step">
+        <div>
+          <h3><code>test_index_service.py</code>, <code>test_engine_and_tools.py</code> &amp; <code>test_cli_and_logging.py</code></h3>
+          <p><span class="it">CRUD Qdrant multi-pagina, lock concorrenti di startup, coda background, paginazione tool, schema <code>semantic_router</code> e uscita CLI su <code>stderr</code>.</span><span class="en">Multi-page Qdrant CRUD, concurrent startup locks, background queue, tool pagination, <code>semantic_router</code> schema, and <code>stderr</code> CLI output.</span></p>
+        </div>
+      </div>
+    </div>
+
+    <pre data-copy>uv sync
+uv run --frozen pytest -v
+python tools/check_site.py</pre>
+  </section>
+
+</main>
+
+<footer>
+  <div class="row wrap">
+    <span>OmniMCP Engine — <span data-i18n="footer.built">Sito statico bilingue senza build step.</span></span>
+    <span>
+      <a href="https://marcoand75.github.io/" class="pill" data-i18n="footer.hub">← marcoand75.github.io</a>
+      <a href="https://github.com/marcoand75/omnimcp-studio" class="pill" data-i18n="footer.studio" target="_blank" rel="noopener noreferrer">OmniMCP-Studio</a>
+      <a href="https://github.com/marcoand75/omnimcp" target="_blank" rel="noopener noreferrer"><span class="pill" data-i18n="footer.source">Repository GitHub</span></a>
+      <span class="pill" data-i18n="footer.license">MIT</span>
+    </span>
+  </div>
+</footer>
+
+<script src="assets/i18n.js" type="module"></script>
+<script src="assets/site.js" type="module"></script>
+</body>
+</html>

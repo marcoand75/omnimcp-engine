@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n-title="arch.title">Architettura — OmniMCP Engine</title>
+<meta name="description" data-i18n-description="arch.meta" content="Topologia a 5 livelli di OmniMCP Engine: gateway FastMCP, MCPEngine, indice vettoriale Qdrant, worker ZeroMQ inproc:// e ContentManager.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://marcoand75.github.io/omnimcp/architecture.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OmniMCP Engine">
+<meta property="og:locale" content="it_IT">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="Architettura — OmniMCP Engine">
+<meta property="og:description" content="Topologia a 5 livelli di OmniMCP Engine: gateway FastMCP, MCPEngine, indice vettoriale Qdrant, worker ZeroMQ inproc:// e ContentManager.">
+<meta property="og:url" content="https://marcoand75.github.io/omnimcp/architecture.html">
+<meta property="og:image" content="https://marcoand75.github.io/omnimcp/assets/img/og-cover.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Architettura — OmniMCP Engine">
+<meta name="twitter:description" content="Topologia a 5 livelli di OmniMCP Engine: gateway FastMCP, MCPEngine, indice vettoriale Qdrant, worker ZeroMQ inproc:// e ContentManager.">
+<meta name="twitter:image" content="https://marcoand75.github.io/omnimcp/assets/img/og-cover.svg">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-section="infra">
+<a class="skip-link" href="#main-content" data-i18n="nav.skip">Vai al contenuto</a>
+<header class="top" id="site-header">
+  <nav class="nav wrap" aria-label="Navigazione principale" data-i18n-attr="aria-label:nav.label">
+    <a href="index.html" class="brand" aria-label="OmniMCP — home">
+      <span class="brand-mark" aria-hidden="true"><span class="dot"></span></span>
+      <span class="brand-name">omni<span class="accent">mcp</span></span>
+    </a>
+    <button id="menuToggle" class="menu-toggle" type="button" aria-controls="navLinks" aria-expanded="false" aria-label="Apri il menu" title="Apri il menu" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="menu-label">Menu</span>
+    </button>
+    <div id="navLinks" class="nav-links">
+      <a href="https://marcoand75.github.io/" class="nav-link nav-hub" data-i18n="nav.hub"><span class="it">← Sito principale</span><span class="en">← Main site</span></a>
+      <a href="index.html" class="nav-link" data-i18n="nav.home">Panoramica</a>
+      <a href="architecture.html" class="nav-link active" aria-current="page" data-i18n="nav.arch">Architettura</a>
+      <a href="operations.html" class="nav-link" data-i18n="nav.ops">Operazioni &amp; CLI</a>
+      <a href="configuration.html" class="nav-link" data-i18n="nav.config">Configurazione</a>
+      <a href="changelog.html" class="nav-link" data-i18n="nav.fork">Fork &amp; Test</a>
+      <a href="https://github.com/marcoand75/omnimcp-studio" class="nav-link" data-i18n="nav.studio" target="_blank" rel="noopener noreferrer">OmniMCP-Studio</a>
+      <a href="https://github.com/marcoand75/omnimcp" class="nav-link" data-i18n="nav.github" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+    <div class="nav-actions">
+      <button id="langBtn" class="ctrl-btn lang-btn" type="button" aria-label="Passa all'inglese" title="Passa all'inglese" hidden>
+        <span data-lang-code="it" lang="it">IT</span><span class="lang-divider">/</span><span data-lang-code="en" lang="en">EN</span>
+      </button>
+      <button id="themeBtn" class="ctrl-btn theme-btn" type="button" aria-label="Attiva il tema chiaro" title="Attiva il tema chiaro" aria-pressed="false" hidden>
+        <span class="theme-icon" aria-hidden="true"></span><span class="theme-text">Scuro</span>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<main id="main-content">
+
+  <!-- ===== HERO ===== -->
+  <section class="hero wrap reveal">
+    <div>
+      <span class="hero-kicker"><span class="it">Topologia &amp; Livelli · Sistema Asincrono</span><span class="en">Topology &amp; Layers · Async System</span></span>
+      <h1><span class="it">Architettura del</span><span class="en">Engine</span><span class="accent"> <span class="it">motore</span><span class="en">architecture</span></span></h1>
+      <p class="lead">
+        <span class="it">Cinque livelli disaccoppiati: dal singolo endpoint FastMCP fino ai worker ZeroMQ in-process, all'indice vettoriale Qdrant e allo storage offloaded su disco.</span>
+        <span class="en">Five decoupled layers: from the single FastMCP gateway down to ZeroMQ in-process workers, the Qdrant vector index, and offloaded disk storage.</span>
+      </p>
+      <div class="badges">
+        <span class="badge"><b>AsyncIO</b> Selector (Win32)</span>
+        <span class="badge"><b>ZMQ</b> ROUTER / DEALER</span>
+        <span class="badge"><b>Qdrant</b> COSINE</span>
+        <span class="badge"><b>AsyncExitStack</b></span>
+      </div>
+    </div>
+    <div class="panel reveal" style="transition-delay:.15s">
+      <div class="panel-h">
+        <span class="chip is-cyan">Runtime</span>
+        <strong class="mono">src/omnimcp/</strong>
+      </div>
+      <div class="panel-b">
+        <div class="rows">
+          <div class="row"><span class="r-label">Gateway MCP</span><span class="r-value mono">mcp_server.py</span></div>
+          <div class="row"><span class="r-label"><span class="it">Motore</span><span class="en">Engine</span></span><span class="r-value mono">mcp_engine.py</span></div>
+          <div class="row"><span class="r-label"><span class="it">Indice vettoriale</span><span class="en">Vector index</span></span><span class="r-value mono">services/index.py</span></div>
+          <div class="row"><span class="r-label"><span class="it">LLM &amp; Embedding</span><span class="en">LLM &amp; Embeddings</span></span><span class="r-value mono">descriptor / embedding</span></div>
+          <div class="row"><span class="r-label"><span class="it">Offload contenuti</span><span class="en">Content offload</span></span><span class="r-value mono">content_manager.py</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TOPOLOGY LAYER MAP ===== -->
+  <section id="topologia" class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <h2><span class="it">Mappa dei 5 livelli</span><span class="en">5-layer system map</span></h2>
+      </div>
+      <p class="section-lead"><span class="it">Seleziona un livello nella mappa per ispezionare moduli, responsabilità e garanzie implementate.</span><span class="en">Select a layer node in the map to inspect modules, responsibilities, and runtime guarantees.</span></p>
+    </div>
+
+    <div class="tabs" data-tabs>
+      <div class="diagram-box reveal">
+        <div class="topo-grid" role="tablist" aria-label="Livelli architetturali OmniMCP">
+          <button class="topo-node active is-active" role="tab" aria-selected="true" aria-controls="tab-l1" id="tabbtn-l1" type="button" data-tab="l1">
+            <span class="topo-layer">L1 · Gateway</span>
+            <b>MCPServer</b>
+            <span>FastMCP · HTTP / stdio</span>
+          </button>
+          <button class="topo-node" role="tab" aria-selected="false" aria-controls="tab-l2" id="tabbtn-l2" type="button" data-tab="l2">
+            <span class="topo-layer">L2 · Engine</span>
+            <b>MCPEngine</b>
+            <span>Lifecycle · Locks · Queue</span>
+          </button>
+          <button class="topo-node" role="tab" aria-selected="false" aria-controls="tab-l3" id="tabbtn-l3" type="button" data-tab="l3">
+            <span class="topo-layer">L3 · Semantic</span>
+            <b>Index &amp; AI</b>
+            <span>Qdrant · Embed · Describe</span>
+          </button>
+          <button class="topo-node" role="tab" aria-selected="false" aria-controls="tab-l4" id="tabbtn-l4" type="button" data-tab="l4">
+            <span class="topo-layer">L4 · IPC</span>
+            <b>ZMQ Workers</b>
+            <span>inproc:// · Backoff</span>
+          </button>
+          <button class="topo-node" role="tab" aria-selected="false" aria-controls="tab-l5" id="tabbtn-l5" type="button" data-tab="l5">
+            <span class="topo-layer">L5 · Storage</span>
+            <b>ContentManager</b>
+            <span>Chunks · Vision · Safe ID</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="tab-panel active" role="tabpanel" id="tab-l1" aria-labelledby="tabbtn-l1" data-tab="l1">
+        <div class="grid g2">
+          <article class="card">
+            <h3><code>MCPServer</code> &amp; <code>semantic_router</code></h3>
+            <p><span class="it">Espone un singolo meta-tool all'avvio. Durante <code>lifespan</code> recupera i server indicizzati non ignorati (paginando oltre i 100 elementi e gestendo anche indice vuoto a 0 server) e costruisce il catalogo YAML nella descrizione.</span><span class="en">Exposes a single meta-tool at startup. During <code>lifespan</code> it retrieves non-ignored indexed servers (paginating past 100 items and safely handling 0-server indexes) to build the YAML directory.</span></p>
+            <div class="chips"><span class="chip is-cyan">FastMCP</span><span class="chip">HTTP Streamable</span><span class="chip">stdio</span><span class="chip">Nullable JSON Schema</span></div>
+          </article>
+          <article class="card">
+            <h3><span class="it">Controllo accessi &amp; Routing</span><span class="en">Access control &amp; Routing</span></h3>
+            <p><span class="it">Ogni chiamata passa dal match su <code>operation</code>: blocca server con <code>ignore: true</code>, segnala tool in <code>blocked_tools</code>, mantiene <code>enhanced=false</code> di default per ricerche rapide e instrada verso i 9 wrapper in <code>src/omnimcp/tools/</code>.</span><span class="en">Every call dispatches on <code>operation</code>: rejects <code>ignore: true</code> servers, flags <code>blocked_tools</code>, defaults <code>enhanced=false</code> for fast search, and routes to the 9 wrappers in <code>src/omnimcp/tools/</code>.</span></p>
+            <div class="chips"><span class="chip">9 operations</span><span class="chip is-teal">stdout safe</span><span class="chip">YAML hints</span></div>
+          </article>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="tab-l2" aria-labelledby="tabbtn-l2" data-tab="l2" hidden>
+        <div class="grid g2">
+          <article class="card">
+            <h3><span class="it">Stati espliciti &amp; Auto-Start</span><span class="en">Explicit states &amp; Auto-Start</span></h3>
+            <p><span class="it">Mantiene gli stati osservabili <code>stopped</code>, <code>starting</code>, <code>running</code>, <code>failed</code> e <code>unknown</code> in <code>mcp_server_states</code> senza mai parsare nomi di task (sicuro anche per nomi con underscore). Ogni avvio è protetto da un <code>asyncio.Lock</code> dedicato per server.</span><span class="en">Tracks observable states <code>stopped</code>, <code>starting</code>, <code>running</code>, <code>failed</code>, and <code>unknown</code> in <code>mcp_server_states</code> without parsing task names. Each startup is serialized with a per-server <code>asyncio.Lock</code>.</span></p>
+            <div class="chips"><span class="chip is-cyan">asyncio.Lock</span><span class="chip">MCP_TOOL_AUTOSTART</span><span class="chip">Graceful shutdown</span></div>
+          </article>
+          <article class="card">
+            <h3><span class="it">Coda prioritaria &amp; Windows Fix</span><span class="en">Priority queue &amp; Windows Fix</span></h3>
+            <p><span class="it">In modalità background registra subito il <code>task_id</code> in <code>queued_tasks</code> prima dell'accodamento, poi lo sposta in <code>background_tasks</code> al prelievo del subscriber. Su Windows forza <code>WindowsSelectorEventLoopPolicy</code> per eliminare i warning <code>pyzmq</code>.</span><span class="en">In background mode, registers <code>task_id</code> in <code>queued_tasks</code> before enqueueing and transfers it atomically to <code>background_tasks</code>. On Windows, sets <code>WindowsSelectorEventLoopPolicy</code> to prevent <code>pyzmq</code> warnings.</span></p>
+            <div class="chips"><span class="chip is-teal">PriorityQueue</span><span class="chip">Win32 Selector</span><span class="chip">Zero race gap</span></div>
+          </article>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="tab-l3" aria-labelledby="tabbtn-l3" data-tab="l3" hidden>
+        <div class="grid g2">
+          <article class="card">
+            <h3><code>IndexService</code> (Qdrant)</h3>
+            <p><span class="it">Supporta storage locale su file, <code>:memory:</code> per i test e cluster remoti/Cloud. Fonde l'embedding del server con quelli dei tool tramite peso <code>alpha</code> (TDWA-inspired) e supporta <code>delete_server</code> multi-pagina.</span><span class="en">Supports local file storage, <code>:memory:</code> for testing, and remote/Cloud clusters. Blends server embeddings into tool vectors using <code>alpha</code> weight and deletes servers across paginated scrolls.</span></p>
+            <div class="chips"><span class="chip is-cyan">COSINE</span><span class="chip">UUIDv5 IDs</span><span class="chip">Multi-page delete</span></div>
+          </article>
+          <article class="card">
+            <h3><code>DescriptorService</code> &amp; <code>EmbeddingService</code></h3>
+            <p><span class="it">Usa <code>beta.chat.completions.parse</code> con fallback automatico a <code>json_object</code> e plain JSON (supportando anche <code>reasoning_content</code>). Gli embedding supportano endpoint senza parametro <code>dimensions</code> e <code>input_type</code> asimmetrici.</span><span class="en">Uses <code>beta.chat.completions.parse</code> with automatic <code>json_object</code> and plain JSON fallback (including <code>reasoning_content</code>). Embeddings support omitting <code>dimensions</code> and asymmetric <code>input_type</code>.</span></p>
+            <div class="chips"><span class="chip">Retry Tenacity</span><span class="chip is-teal">JSON fallback</span><span class="chip">Clean aclose</span></div>
+          </article>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="tab-l4" aria-labelledby="tabbtn-l4" data-tab="l4" hidden>
+        <div class="grid g2">
+          <article class="card">
+            <h3><span class="it">Trasporti stdio &amp; Streamable HTTP</span><span class="en">stdio &amp; Streamable HTTP</span></h3>
+            <p><span class="it">L'helper <code>open_mcp_session</code> gestisce sia sottoprocessi locali (<code>npx</code>, <code>uvx</code>, <code>python</code>) sia endpoint HTTP remoti con header custom, applicando il <code>timeout</code> configurato ed eseguendo <code>list_all_tools</code> con paginazione <code>nextCursor</code>.</span><span class="en">The <code>open_mcp_session</code> helper handles both local subprocesses (<code>npx</code>, <code>uvx</code>, <code>python</code>) and remote HTTP endpoints with custom headers, forwarding configured <code>timeout</code> and paginating <code>nextCursor</code>.</span></p>
+            <div class="chips"><span class="chip is-cyan">stdio_client</span><span class="chip">streamablehttp_client</span><span class="chip">nextCursor</span></div>
+          </article>
+          <article class="card">
+            <h3><span class="it">Bus ZeroMQ <code>inproc://</code> &amp; Resilienza</span><span class="en">ZeroMQ <code>inproc://</code> &amp; Resilience</span></h3>
+            <p><span class="it">Ogni server attivo apre un socket <code>ROUTER</code> su <code>inproc://&lt;sha256&gt;</code>; le chiamate usano socket <code>DEALER</code>. Gli errori transitori applicano backoff esponenziale fino a <code>MCP_SERVER_MAX_LOOP_ERRORS</code>, mentre gli errori dei singoli tool non abbattono il worker.</span><span class="en">Each running server binds a <code>ROUTER</code> socket at <code>inproc://&lt;sha256&gt;</code>; callers connect via <code>DEALER</code>. Transient errors back off exponentially up to <code>MCP_SERVER_MAX_LOOP_ERRORS</code> while single tool failures stay isolated.</span></p>
+            <div class="chips"><span class="chip">Backoff 2^n</span><span class="chip is-teal">Fault isolation</span><span class="chip">Poller</span></div>
+          </article>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="tab-l5" aria-labelledby="tabbtn-l5" data-tab="l5" hidden>
+        <div class="grid g2">
+          <article class="card">
+            <h3><span class="it">Chunking &amp; Offload multimediale</span><span class="en">Chunking &amp; Media offloading</span></h3>
+            <p><span class="it">Blocchi testuali oltre <code>MAX_RESULT_TOKENS</code> vengono divisi con <code>cl100k_base</code> salvando l'anteprima e il JSON completo in UTF-8. Immagini e audio vengono salvati su disco con descrizione vision opzionale.</span><span class="en">Text blocks beyond <code>MAX_RESULT_TOKENS</code> are split using <code>cl100k_base</code>, returning a preview while persisting UTF-8 chunks on disk. Images and audio are offloaded with optional vision descriptions.</span></p>
+            <div class="chips"><span class="chip">tiktoken</span><span class="chip is-cyan">UTF-8</span><span class="chip">Vision optional</span></div>
+          </article>
+          <article class="card">
+            <h3><span class="it">Sicurezza &amp; Recupero</span><span class="en">Security &amp; Retrieval</span></h3>
+            <p><span class="it">Ogni <code>ref_id</code> viene validato con regex stretta (<code>^[A-Za-z0-9_-]+$</code>) per impedire path traversal prima di leggere o eliminare i file JSON da <code>TOOL_OFFLOADED_DATA_PATH</code>.</span><span class="en">Every <code>ref_id</code> is validated against a strict regex (<code>^[A-Za-z0-9_-]+$</code>) to prevent path traversal before reading or deleting JSON payloads under <code>TOOL_OFFLOADED_DATA_PATH</code>.</span></p>
+            <div class="chips"><span class="chip is-teal">Anti path-traversal</span><span class="chip">Chunk index</span></div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== NATIVE BILINGUAL SVG DIAGRAM ===== -->
+  <section id="diagramma" class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <h2><span class="it">Schema interattivo dei componenti</span><span class="en">Interactive component diagram</span></h2>
+      </div>
+      <p class="section-lead"><span class="it">Diagramma SVG nativo basato sui token del tema (chiaro/scuro) e bilingue IT/EN: clicca un blocco per aprire il relativo livello qui sopra.</span><span class="en">Theme-aware native SVG diagram (dark/light) with IT/EN labels: click any node to focus its layer details above.</span></p>
+    </div>
+
+    <div class="diagram-box reveal">
+      <svg class="diagram-svg" viewBox="0 0 960 320" role="img" aria-labelledby="archDiagramTitle">
+        <title id="archDiagramTitle">OmniMCP Engine Architecture Diagram</title>
+        <defs>
+          <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--sec-a)"/>
+          </marker>
+        </defs>
+
+        <!-- Arrows -->
+        <line x1="175" y1="160" x2="225" y2="160" stroke="var(--sec-a)" stroke-width="2" marker-end="url(#arrowCyan)"/>
+        <line x1="395" y1="160" x2="445" y2="160" stroke="var(--sec-a)" stroke-width="2" marker-end="url(#arrowCyan)"/>
+        <line x1="645" y1="95" x2="705" y2="75" stroke="var(--teal)" stroke-width="2" marker-end="url(#arrowCyan)"/>
+        <line x1="645" y1="160" x2="705" y2="160" stroke="var(--cyan)" stroke-width="2" marker-end="url(#arrowCyan)"/>
+        <line x1="645" y1="225" x2="705" y2="245" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrowCyan)"/>
+
+        <!-- Client -->
+        <rect x="25" y="108" width="150" height="104" rx="14" fill="var(--bg-2)" stroke="var(--line-3)" stroke-width="1.5"/>
+        <text x="100" y="142" text-anchor="middle" font-family="var(--font)" font-size="14" font-weight="700" fill="var(--text)">LLM / Client</text>
+        <text x="100" y="165" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="var(--text-dim)">Claude / Cursor</text>
+        <text x="100" y="185" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="var(--sec-a)">HTTP | stdio</text>
+
+        <!-- L1 Gateway -->
+        <g data-tab-target="l1" tabindex="0" role="button" aria-label="L1 MCPServer" style="cursor:pointer">
+          <rect x="225" y="96" width="170" height="128" rx="14" fill="var(--surface)" stroke="var(--sec-a)" stroke-width="1.8"/>
+          <text x="310" y="126" text-anchor="middle" font-family="var(--mono)" font-size="11" font-weight="700" fill="var(--sec-a)">L1 · GATEWAY</text>
+          <text x="310" y="150" text-anchor="middle" font-family="var(--font)" font-size="15" font-weight="700" fill="var(--text)">MCPServer</text>
+          <text x="310" y="174" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="var(--text-2)">semantic_router</text>
+          <text x="310" y="198" text-anchor="middle" font-family="var(--font)" font-size="11.5" fill="var(--text-dim)">
+            <tspan class="it">9 operazioni unificate</tspan><tspan class="en">9 unified operations</tspan>
+          </text>
+        </g>
+
+        <!-- L2 Engine -->
+        <g data-tab-target="l2" tabindex="0" role="button" aria-label="L2 MCPEngine" style="cursor:pointer">
+          <rect x="445" y="76" width="200" height="168" rx="16" fill="var(--surface-2)" stroke="var(--sec-b)" stroke-width="1.8"/>
+          <text x="545" y="108" text-anchor="middle" font-family="var(--mono)" font-size="11" font-weight="700" fill="var(--sec-b)">L2 · ORCHESTRATION</text>
+          <text x="545" y="134" text-anchor="middle" font-family="var(--font)" font-size="16" font-weight="700" fill="var(--text)">MCPEngine</text>
+          <text x="545" y="160" text-anchor="middle" font-family="var(--font)" font-size="12" fill="var(--text-2)">
+            <tspan class="it">Stati espliciti &amp; Lock</tspan><tspan class="en">Explicit states &amp; Locks</tspan>
+          </text>
+          <text x="545" y="182" text-anchor="middle" font-family="var(--font)" font-size="12" fill="var(--text-2)">
+            <tspan class="it">Coda PriorityQueue</tspan><tspan class="en">PriorityQueue Workers</tspan>
+          </text>
+          <text x="545" y="208" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="var(--text-dim)">Auto-start + ZMQ Ctx</text>
+        </g>
+
+        <!-- L3 Index & AI -->
+        <g data-tab-target="l3" tabindex="0" role="button" aria-label="L3 Qdrant and AI" style="cursor:pointer">
+          <rect x="705" y="34" width="230" height="76" rx="12" fill="var(--surface)" stroke="var(--teal)" stroke-width="1.5"/>
+          <text x="820" y="60" text-anchor="middle" font-family="var(--mono)" font-size="11" font-weight="700" fill="var(--teal)">L3 · INDEX &amp; AI</text>
+          <text x="820" y="82" text-anchor="middle" font-family="var(--font)" font-size="13.5" font-weight="700" fill="var(--text)">Qdrant + Embed + Describe</text>
+          <text x="820" y="99" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="var(--text-dim)">OpenAI / NIM / vLLM / Ollama</text>
+        </g>
+
+        <!-- L4 ZMQ Workers -->
+        <g data-tab-target="l4" tabindex="0" role="button" aria-label="L4 ZMQ Workers" style="cursor:pointer">
+          <rect x="705" y="122" width="230" height="76" rx="12" fill="var(--surface)" stroke="var(--cyan)" stroke-width="1.5"/>
+          <text x="820" y="148" text-anchor="middle" font-family="var(--mono)" font-size="11" font-weight="700" fill="var(--cyan)">L4 · IPC &amp; SERVERS</text>
+          <text x="820" y="170" text-anchor="middle" font-family="var(--font)" font-size="13.5" font-weight="700" fill="var(--text)">ZeroMQ inproc:// Workers</text>
+          <text x="820" y="187" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="var(--text-dim)">stdio subprocess | Streamable HTTP</text>
+        </g>
+
+        <!-- L5 Storage -->
+        <g data-tab-target="l5" tabindex="0" role="button" aria-label="L5 ContentManager" style="cursor:pointer">
+          <rect x="705" y="210" width="230" height="76" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="820" y="236" text-anchor="middle" font-family="var(--mono)" font-size="11" font-weight="700" fill="var(--accent)">L5 · OFFLOADING</text>
+          <text x="820" y="258" text-anchor="middle" font-family="var(--font)" font-size="13.5" font-weight="700" fill="var(--text)">ContentManager</text>
+          <text x="820" y="275" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="var(--text-dim)">cl100k chunks • Vision • UTF-8</text>
+        </g>
+      </svg>
+      <div class="diagram-legend">
+        <span><span class="chip is-cyan">L1–L2</span> <span class="it">Gateway &amp; ciclo di vita</span><span class="en">Gateway &amp; lifecycle</span></span>
+        <span><span class="chip is-teal">L3</span> <span class="it">Ricerca semantica</span><span class="en">Semantic search</span></span>
+        <span><span class="chip is-accent">L5</span> <span class="it">Riduzione payload</span><span class="en">Payload offloading</span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 6-STAGE REQUEST FLOW ===== -->
+  <section id="ciclo" class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <h2><span class="it">Ciclo end-to-end di una chiamata</span><span class="en">End-to-end call lifecycle</span></h2>
+      </div>
+      <p class="section-lead"><span class="it">Sei passaggi deterministici dal comando del client MCP al risultato elaborato.</span><span class="en">Six deterministic steps from the MCP client call to the processed response.</span></p>
+    </div>
+
+    <div class="flow-pipeline reveal-stagger">
+      <div class="flow-node"><span class="flow-idx">01</span><b><span class="it">Richiesta</span><span class="en">Request</span></b><span>semantic_router</span></div>
+      <div class="flow-node"><span class="flow-idx">02</span><b><span class="it">Guardie</span><span class="en">Guards</span></b><span>ignore / blocked</span></div>
+      <div class="flow-node"><span class="flow-idx">03</span><b><span class="it">Auto-Start</span><span class="en">Auto-Start</span></b><span>asyncio.Lock</span></div>
+      <div class="flow-node"><span class="flow-idx">04</span><b><span class="it">Bus ZMQ</span><span class="en">ZMQ Bus</span></b><span>DEALER → ROUTER</span></div>
+      <div class="flow-node"><span class="flow-idx">05</span><b><span class="it">Esecuzione</span><span class="en">Execute</span></b><span>session.call_tool</span></div>
+      <div class="flow-node"><span class="flow-idx">06</span><b><span class="it">Offload</span><span class="en">Offload</span></b><span>ContentManager</span></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="row wrap">
+    <span>OmniMCP Engine — <span data-i18n="footer.built">Sito statico bilingue senza build step.</span></span>
+    <span>
+      <a href="https://marcoand75.github.io/" class="pill" data-i18n="footer.hub">← marcoand75.github.io</a>
+      <a href="https://github.com/marcoand75/omnimcp-studio" class="pill" data-i18n="footer.studio" target="_blank" rel="noopener noreferrer">OmniMCP-Studio</a>
+      <a href="https://github.com/marcoand75/omnimcp" target="_blank" rel="noopener noreferrer"><span class="pill" data-i18n="footer.source">Repository GitHub</span></a>
+      <span class="pill" data-i18n="footer.license">MIT</span>
+    </span>
+  </div>
+</footer>
+
+<script src="assets/i18n.js" type="module"></script>
+<script src="assets/site.js" type="module"></script>
+</body>
+</html>

@@ -3,6 +3,7 @@ from mcp.types import TextContent
 
 from ..mcp_engine import MCPEngine
 
+
 class GetServerInfoTool:
     def __init__(self, mcp_engine: MCPEngine):
         self.mcp_engine = mcp_engine
@@ -32,22 +33,22 @@ class GetServerInfoTool:
             info_text += f"\nSummary: {server_info.get('summary')}\n\n"
 
             info_text += "Capabilities:\n"
-            for cap in server_info.get('capabilities'):
+            for cap in server_info.get("capabilities") or []:
                 info_text += f"• {cap}\n"
 
             info_text += "\nLimitations:\n"
-            for lim in server_info.get('limitations'):
+            for lim in server_info.get("limitations") or []:
                 info_text += f"• {lim}\n"
 
-            guidance = f"Next steps:\n"
+            guidance = "Next steps:\n"
             guidance += f"• Use list_server_tools('{server_name}') to see available tools\n"
             guidance += f"• Use get_tool_details('{server_name}', 'tool_name') for the input schema\n"
-            guidance += f"• execute_tool starts the server automatically if it is not running"
+            guidance += "• execute_tool starts the server automatically if it is not running"
 
             return ToolResult(
                 content=[
                     TextContent(type="text", text=info_text),
-                    TextContent(type="text", text=guidance)
+                    TextContent(type="text", text=guidance),
                 ]
             )
 

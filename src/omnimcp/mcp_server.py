@@ -1,27 +1,33 @@
-import json 
-import yaml 
-
-from typing import List, Optional, Literal, Annotated
 from contextlib import asynccontextmanager
+from typing import Annotated, List, Literal, Optional
 
+import yaml
 from fastmcp import FastMCP
 from fastmcp.tools.tool import ToolResult
 from mcp.types import TextContent
 
-from .mcp_engine import MCPEngine
 from .log import logger
-
+from .mcp_engine import MCPEngine
 from .tools import (
-    SearchTools, GetServerInfoTool,
-    ListServerToolsTool, GetToolDetailsTool, ManageServerTool,
-    ListRunningServersTool, ExecuteToolTool, PollTaskResultTool,
-    GetContentTool
+    ExecuteToolTool,
+    GetContentTool,
+    GetServerInfoTool,
+    GetToolDetailsTool,
+    ListRunningServersTool,
+    ListServerToolsTool,
+    ManageServerTool,
+    PollTaskResultTool,
+    SearchTools,
 )
 
 
 class MCPServer:
-    def __init__(self, mcp_engine:MCPEngine):
+    """FastMCP gateway exposing the single `semantic_router` meta-tool."""
+
+    def __init__(self, mcp_engine: MCPEngine):
         self.mcp_engine = mcp_engine
+        self.indexed_servers: List[str] = []
+        self.ignore_servers: Optional[List[str]] = None
         self.mcp = FastMCP(
             name="omnimcp",
             instructions="""
@@ -42,10 +48,10 @@ class MCPServer:
             - state (stopped/starting/running/failed), blocked tools and ignored servers are reported
               in every result, so you never call a tool that cannot run.
             """,
-            lifespan=self.lifespan
+            lifespan=self.lifespan,
         )
-    
-    async def run_server(self, transport:str, host:Optional[str]=None, port:Optional[int]=None):
+
+    async def run_server(self, transport: str, host: Optional[str] = None, port: Optional[int] = None):
         match transport:
             case "stdio":
                 await self.mcp.run_async(transport="stdio")
@@ -59,38 +65,47 @@ class MCPServer:
                 raise ValueError(f"Unsupported transport: {transport}")
 
     @asynccontextmanager
-    async def lifespan(self, mcp:FastMCP):
+    async def lifespan(self, mcp: FastMCP):
         self.register_tools()
         self.ignore_servers = self.mcp_engine.list_servers_to_ignore()
         total_servers = await self.mcp_engine.index_service.nb_servers(ignore_servers=self.ignore_servers)
         logger.info(f"MCP Server starting with {total_servers} indexed servers.")
-        servers, offset = await self.mcp_engine.index_service.list_servers(
-            limit=total_servers,
-            offset=None,
-            ignore_servers=self.ignore_servers
-        )
-        assert offset is None, "Offset should be None when fetching all servers"
+
+        servers = []
+        if total_servers > 0:
+            offset = None
+            while True:
+                page, offset = await self.mcp_engine.index_service.list_servers(
+                    limit=max(total_servers, 100),
+                    offset=offset,
+                    ignore_servers=self.ignore_servers,
+                )
+                servers.extend(page)
+                if offset is None:
+                    break
+
         indexed_servers = []
         for payload in servers:
-            server_name = payload.get('server_name')
+            server_name = payload.get("server_name")
             item = {
                 "server_name": server_name,
-                "title": payload.get('title'),
-                "nb_tools": payload.get('nb_tools', 0)
+                "title": payload.get("title"),
+                "nb_tools": payload.get("nb_tools", 0),
             }
             blocked_tools = self.mcp_engine.get_blocked_tools(server_name)
             if blocked_tools:
-                item['blocked_tools'] = blocked_tools
+                item["blocked_tools"] = blocked_tools
             hints = self.mcp_engine.get_server_hints(server_name)
             if hints:
-                item['hints'] = hints
-            indexed_servers.append(yaml.dump(item, sort_keys=False))
-        additional_msg = "\n###\n".join(indexed_servers)
-        self.indexed_servers = [payload.get('server_name') for payload in servers]
-        
+                item["hints"] = hints
+            indexed_servers.append(yaml.dump(item, sort_keys=False).strip())
+
+        additional_msg = "\n###\n".join(indexed_servers) if indexed_servers else "No indexed servers available."
+        self.indexed_servers = [payload.get("server_name") for payload in servers if payload.get("server_name")]
+
         self.define_semantic_router(mcp, additional_msg)
         yield
-    
+
     def register_tools(self):
         self.execute_tool = ExecuteToolTool(self.mcp_engine)
         self.search_tools = SearchTools(self.mcp_engine)
@@ -102,22 +117,22 @@ class MCPServer:
         self.poll_task_result = PollTaskResultTool(self.mcp_engine)
         self.get_content = GetContentTool(self.mcp_engine.content_manager)
 
-    def define_semantic_router(self, mcp:FastMCP, additional_msg:str):
+    def define_semantic_router(self, mcp: FastMCP, additional_msg: str):
         @mcp.tool(
             name="semantic_router",
-description=f"""
+            description=f"""
             Single entry point for all your MCP servers. One tool, one call signature.
 
             OPERATIONS & PARAMETERS:
-            - search_tools      query (required), limit, scope, target_servers, enhanced
-            - get_server_info    server_name (required)
-            - list_server_tools  server_name (required), limit, offset
-            - get_tool_details   server_name, tool_name (both required)
-            - manage_server      server_name, action ('start' | 'shutdown') (both required)
-            - list_running_servers  none
-            - execute_tool       server_name, tool_name (required), arguments, timeout, in_background, priority
-            - poll_task_result   task_id (required)
-            - get_content        ref_id (required), chunk_index (optional)
+            - search_tools         query (required), limit, scope, target_servers, enhanced
+            - get_server_info      server_name (required)
+            - list_server_tools    server_name (required), limit, offset
+            - get_tool_details     server_name, tool_name (both required)
+            - manage_server        server_name, action ('start' | 'shutdown') (both required)
+            - list_running_servers none
+            - execute_tool         server_name, tool_name (required), arguments, timeout, in_background, priority
+            - poll_task_result     task_id (required)
+            - get_content          ref_id (required), chunk_index (optional)
 
             WORKFLOW:
             1. search_tools(query) to find the tool.
@@ -142,7 +157,7 @@ description=f"""
             LIST OF INDEXED SERVERS
             -----------------------
             {additional_msg}
-            """
+            """,
         )
         async def semantic_router(
             operation: Annotated[
@@ -155,71 +170,72 @@ description=f"""
                     "list_running_servers",
                     "execute_tool",
                     "poll_task_result",
-                    "get_content"
+                    "get_content",
                 ],
-                "The operation to perform in the MCP ecosystem"
+                "The operation to perform in the MCP ecosystem",
             ],
             # search parameters
-            query: Annotated[str, "Natural language search query (be specific in term of technical features) for finding servers or tools"] = None,
-            limit: Annotated[int, "Maximum number of results to return (default: 10 for search, 20 for list, 50 for tools)"] = 10,
-            scope: Annotated[List[str], "Filter results by type. Only 'tool' is supported right now."] = ['tool'],
+            query: Annotated[Optional[str], "Natural language search query (be specific in terms of technical features) for finding servers or tools"] = None,
+            limit: Annotated[Optional[int], "Maximum number of results to return (default: 10 for search, 50 for list_server_tools)"] = None,
+            scope: Annotated[List[str], "Filter results by type. Only 'tool' is supported right now."] = ["tool"],
             enhanced: Annotated[bool, "Use LLM query enhancement. Default false: faster and preserves technical terms. Set true for vague queries."] = False,
             # Server/tool identification parameters
-            server_name: Annotated[str, "Name of the MCP server to operate on"] = None,
-            target_servers: Annotated[List[str], "List of server names to filter tool search results"] = None,
-            tool_name: Annotated[str, "Name of the tool to retrieve details or execute"] = None,
+            server_name: Annotated[Optional[str], "Name of the MCP server to operate on"] = None,
+            target_servers: Annotated[Optional[List[str]], "List of server names to filter tool search results"] = None,
+            tool_name: Annotated[Optional[str], "Name of the tool to retrieve details or execute"] = None,
             # Pagination parameters
-            offset: Annotated[str, "Pagination cursor for retrieving next page of results"] = None,
+            offset: Annotated[Optional[str], "Pagination cursor for retrieving next page of results"] = None,
             # Server management parameters
             action: Annotated[Literal["start", "shutdown"], "Server lifecycle action: 'start' to launch, 'shutdown' to terminate"] = "start",
             # Tool execution parameters
-            arguments: Annotated[dict, "Tool-specific arguments as a dictionary matching the tool's schema"] = None,
+            arguments: Annotated[Optional[dict], "Tool-specific arguments as a dictionary matching the tool's schema"] = None,
             timeout: Annotated[float, "Maximum execution time in seconds (default: 60)"] = 60.0,
             in_background: Annotated[bool, "Execute tool asynchronously and return task ID immediately (default: False)"] = False,
             priority: Annotated[int, "Background task priority, lower numbers run first (default: 1)"] = 1,
             # Background task parameters
-            task_id: Annotated[str, "Task identifier for polling background execution status"] = None,
+            task_id: Annotated[Optional[str], "Task identifier for polling background execution status"] = None,
             # Content retrieval parameters
-            ref_id: Annotated[str, "Reference ID for retrieving offloaded content"] = None,
-            chunk_index: Annotated[int, "Specific chunk index to retrieve (for large text content)"] = None,    
+            ref_id: Annotated[Optional[str], "Reference ID for retrieving offloaded content"] = None,
+            chunk_index: Annotated[Optional[int], "Specific chunk index to retrieve (for large text content)"] = None,
         ) -> ToolResult:
             try:
                 match operation:
                     case "search_tools":
-                        if query is None:
+                        if not query:
                             return ToolResult(
-                                content=[TextContent(type="text", text="Error: 'query' is required for search")]
+                                content=[TextContent(type="text", text="Error: 'query' is required for search_tools")]
                             )
-                        
+
                         server_names = self.indexed_servers
-                        if target_servers is not None and len(target_servers) > 0:
+                        if target_servers:
                             server_names = target_servers
-                        
-                        if len(set(server_names).intersection(set(self.ignore_servers or []))) > 0:
+
+                        ignored_overlap = sorted(set(server_names).intersection(set(self.ignore_servers or [])))
+                        if ignored_overlap:
                             return ToolResult(
-                                content=[TextContent(type="text", text=f"Error: Some servers in 'target_servers' are set to be ignored: {self.ignore_servers}")]
+                                content=[TextContent(type="text", text=f"Error: Some servers in 'target_servers' are set to be ignored: {ignored_overlap}")]
                             )
-                        
-                        if server_names is None or len(server_names) == 0:
+
+                        if not server_names:
                             return ToolResult(
                                 content=[TextContent(type="text", text="Error: No indexed servers available for search")]
                             )
 
                         return await self.search_tools(
                             query=query,
-                            limit=limit,
+                            limit=limit if limit is not None else 10,
                             scope=scope,
-                            server_names=server_names,  # the only server names to look into
-                            enhanced=enhanced if enhanced is not None else True
+                            server_names=server_names,
+                            enhanced=bool(enhanced),
                         )
-                    
+
                     case "get_server_info":
                         if server_name is None:
                             return ToolResult(
                                 content=[TextContent(type="text", text="Error: 'server_name' is required for get_server_info")]
                             )
                         return await self.get_server_info(server_name=server_name)
-                                        
+
                     case "list_server_tools":
                         if server_name is None:
                             return ToolResult(
@@ -227,10 +243,10 @@ description=f"""
                             )
                         return await self.list_server_tools(
                             server_name=server_name,
-                            limit=limit,
-                            offset=offset
+                            limit=limit if limit is not None else 50,
+                            offset=offset,
                         )
-                    
+
                     case "get_tool_details":
                         if server_name is None or tool_name is None:
                             return ToolResult(
@@ -238,9 +254,9 @@ description=f"""
                             )
                         return await self.get_tool_details(
                             tool_name=tool_name,
-                            server_name=server_name
+                            server_name=server_name,
                         )
-                    
+
                     case "manage_server":
                         if server_name is None or action is None:
                             return ToolResult(
@@ -248,12 +264,12 @@ description=f"""
                             )
                         return await self.manage_server(
                             server_name=server_name,
-                            action=action
+                            action=action,
                         )
-                    
+
                     case "list_running_servers":
                         return await self.list_running_servers()
-                    
+
                     case "execute_tool":
                         if server_name is None or tool_name is None:
                             return ToolResult(
@@ -263,11 +279,11 @@ description=f"""
                             server_name=server_name,
                             tool_name=tool_name,
                             arguments=arguments,
-                            timeout=timeout or 60,
-                            in_background=in_background or False,
-                            priority=priority or 1
+                            timeout=timeout or 60.0,
+                            in_background=bool(in_background),
+                            priority=priority if priority is not None else 1,
                         )
-                    
+
                     case "poll_task_result":
                         if task_id is None:
                             return ToolResult(
@@ -286,10 +302,9 @@ description=f"""
                         return ToolResult(
                             content=[TextContent(type="text", text=f"Unknown operation: {operation}")]
                         )
-                        
+
             except Exception as e:
+                logger.error(f"semantic_router error on operation '{operation}': {e}")
                 return ToolResult(
                     content=[TextContent(type="text", text=f"Router failed: {str(e)}")]
                 )
-
-       

@@ -5,6 +5,7 @@ from mcp.types import TextContent
 
 from ..mcp_engine import MCPEngine
 
+
 class ListServerToolsTool:
     def __init__(self, mcp_engine: MCPEngine):
         self.mcp_engine = mcp_engine
@@ -19,8 +20,10 @@ class ListServerToolsTool:
                     content=[TextContent(type="text", text=f"Error: Server '{server_name}' is ignored and cannot be accessed")]
                 )
 
-            tools, offset = await self.mcp_engine.index_service.list_tools(
+            tools, next_offset = await self.mcp_engine.index_service.list_tools(
                 server_name=server_name,
+                limit=limit,
+                offset=offset,
             )
             if not tools:
                 return ToolResult(
@@ -29,23 +32,23 @@ class ListServerToolsTool:
 
             content = []
             for payload in tools:
-                tool_name = payload.get('tool_name')
+                tool_name = payload.get("tool_name")
                 content.append(
                     TextContent(
                         type="text",
                         text=json.dumps({
                             "tool_name": tool_name,
-                            "title": payload.get('title'),
-                            "blocked": self.mcp_engine.is_tool_blocked(server_name, tool_name)
-                        })
+                            "title": payload.get("title"),
+                            "blocked": self.mcp_engine.is_tool_blocked(server_name, tool_name),
+                        }),
                     )
                 )
 
             guidance = "Next steps:\n"
             guidance += f"• Use get_tool_details('{server_name}', 'tool_name') for schema\n"
-            guidance += f"• Use manage_server('{server_name}', 'start') before execution\n"
-            guidance += "• Always check tool schema before calling execute_tool"
-            guidance += f"• Use offset '{offset}' for next page of results" if offset else "Last page of results"
+            guidance += "• execute_tool starts the server automatically if it is not running\n"
+            guidance += "• Always check tool schema before calling execute_tool\n"
+            guidance += f"• Use offset '{next_offset}' for next page of results" if next_offset else "• Last page of results"
             content.append(TextContent(type="text", text=guidance))
             return ToolResult(content=content)
 

@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n-title="config.title">Configurazione — OmniMCP Engine</title>
+<meta name="description" data-i18n-description="config.meta" content="Guida alle variabili d'ambiente, endpoint OpenAI-compatible (OpenAI, NVIDIA NIM, vLLM, Ollama), Qdrant, segreti {env:VAR} e mcp-servers.json.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://marcoand75.github.io/omnimcp/configuration.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OmniMCP Engine">
+<meta property="og:locale" content="it_IT">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="Configurazione — OmniMCP Engine">
+<meta property="og:description" content="Guida alle variabili d'ambiente, endpoint OpenAI-compatible (OpenAI, NVIDIA NIM, vLLM, Ollama), Qdrant, segreti {env:VAR} e mcp-servers.json.">
+<meta property="og:url" content="https://marcoand75.github.io/omnimcp/configuration.html">
+<meta property="og:image" content="https://marcoand75.github.io/omnimcp/assets/img/og-cover.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Configurazione — OmniMCP Engine">
+<meta name="twitter:description" content="Guida alle variabili d'ambiente, endpoint OpenAI-compatible (OpenAI, NVIDIA NIM, vLLM, Ollama), Qdrant, segreti {env:VAR} e mcp-servers.json.">
+<meta name="twitter:image" content="https://marcoand75.github.io/omnimcp/assets/img/og-cover.svg">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-section="projects">
+<a class="skip-link" href="#main-content" data-i18n="nav.skip">Vai al contenuto</a>
+<header class="top" id="site-header">
+  <nav class="nav wrap" aria-label="Navigazione principale" data-i18n-attr="aria-label:nav.label">
+    <a href="index.html" class="brand" aria-label="OmniMCP — home">
+      <span class="brand-mark" aria-hidden="true"><span class="dot"></span></span>
+      <span class="brand-name">omni<span class="accent">mcp</span></span>
+    </a>
+    <button id="menuToggle" class="menu-toggle" type="button" aria-controls="navLinks" aria-expanded="false" aria-label="Apri il menu" title="Apri il menu" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="menu-label">Menu</span>
+    </button>
+    <div id="navLinks" class="nav-links">
+      <a href="https://marcoand75.github.io/" class="nav-link nav-hub" data-i18n="nav.hub"><span class="it">← Sito principale</span><span class="en">← Main site</span></a>
+      <a href="index.html" class="nav-link" data-i18n="nav.home">Panoramica</a>
+      <a href="architecture.html" class="nav-link" data-i18n="nav.arch">Architettura</a>
+      <a href="operations.html" class="nav-link" data-i18n="nav.ops">Operazioni &amp; CLI</a>
+      <a href="configuration.html" class="nav-link active" aria-current="page" data-i18n="nav.config">Configurazione</a>
+      <a href="changelog.html" class="nav-link" data-i18n="nav.fork">Fork &amp; Test</a>
+      <a href="https://github.com/marcoand75/omnimcp-studio" class="nav-link" data-i18n="nav.studio" target="_blank" rel="noopener noreferrer">OmniMCP-Studio</a>
+      <a href="https://github.com/marcoand75/omnimcp" class="nav-link" data-i18n="nav.github" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+    <div class="nav-actions">
+      <button id="langBtn" class="ctrl-btn lang-btn" type="button" aria-label="Passa all'inglese" title="Passa all'inglese" hidden>
+        <span data-lang-code="it" lang="it">IT</span><span class="lang-divider">/</span><span data-lang-code="en" lang="en">EN</span>
+      </button>
+      <button id="themeBtn" class="ctrl-btn theme-btn" type="button" aria-label="Attiva il tema chiaro" title="Attiva il tema chiaro" aria-pressed="false" hidden>
+        <span class="theme-icon" aria-hidden="true"></span><span class="theme-text">Scuro</span>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<main id="main-content">
+
+  <!-- ===== HERO ===== -->
+  <section class="hero wrap reveal">
+    <div>
+      <span class="hero-kicker"><span class="it">Pydantic Settings · .env &amp; JSON</span><span class="en">Pydantic Settings · .env &amp; JSON</span></span>
+      <h1><span class="it">Configurazione</span><span class="en">Configuration</span> <span class="accent">&amp; Provider</span></h1>
+      <p class="lead">
+        <span class="it">Configura OmniMCP per OpenAI ufficiale, NVIDIA NIM o server locali (vLLM, Ollama, LM Studio) con override granulari per servizio, 3 modalità Qdrant ed espansione sicura dei segreti <code>{env:VAR}</code>.</span>
+        <span class="en">Configure OmniMCP for official OpenAI, NVIDIA NIM, or local servers (vLLM, Ollama, LM Studio) with per-service overrides, 3 Qdrant storage modes, and safe <code>{env:VAR}</code> secret expansion.</span>
+      </p>
+      <div class="badges">
+        <span class="badge"><b>OpenAI</b> API</span>
+        <span class="badge"><b>NVIDIA</b> NIM</span>
+        <span class="badge"><b>Local</b> vLLM / Ollama</span>
+        <span class="badge"><b>Qdrant</b> 3 modes</span>
+      </div>
+    </div>
+    <div class="panel reveal" style="transition-delay:.15s">
+      <div class="panel-h">
+        <span class="chip is-cyan">Secrets</span>
+        <strong class="mono">MCP_ENV_FILE + {env:VAR}</strong>
+      </div>
+      <div class="panel-b">
+        <pre data-copy>{
+  "mcpServers": {
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": { "GITHUB_TOKEN": "{env:GITHUB_TOKEN}" },
+      "blocked_tools": ["delete_repository"]
+    }
+  }
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PROVIDER PRESETS ===== -->
+  <section id="preset" class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <h2><span class="it">Preset pronti all'uso</span><span class="en">Ready-to-use presets</span></h2>
+      </div>
+      <p class="section-lead"><span class="it">Scegli il profilo più adatto al tuo endpoint LLM/embedding e alla modalità Qdrant desiderata.</span><span class="en">Pick the profile matching your LLM/embedding provider and desired Qdrant backend.</span></p>
+    </div>
+
+    <div class="tabs reveal" data-tabs>
+      <div class="tab-bar" role="tablist" aria-label="Preset di configurazione .env">
+        <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="cfg-openai" id="cfgbtn-openai" type="button" data-tab="openai">OpenAI + Local Qdrant</button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="cfg-nvidia" id="cfgbtn-nvidia" type="button" data-tab="nvidia">NVIDIA NIM</button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="cfg-local" id="cfgbtn-local" type="button" data-tab="local"><span class="it">Server Locale (Ollama/vLLM)</span><span class="en">Local Server (Ollama/vLLM)</span></button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="cfg-qdrant" id="cfgbtn-qdrant" type="button" data-tab="qdrant">Qdrant Docker / Cloud</button>
+      </div>
+
+      <div class="tab-panel active" role="tabpanel" id="cfg-openai" aria-labelledby="cfgbtn-openai" data-tab="openai">
+        <div class="panel">
+          <div class="panel-h"><span class="chip is-teal">.env</span><span class="small"><span class="it">Configurazione standard OpenAI con Qdrant su disco</span><span class="en">Standard OpenAI setup with disk-backed Qdrant</span></span></div>
+          <div class="panel-b">
+            <pre data-copy>CONFIG_PATH=./mcp-servers.json
+MCP_ENV_FILE=./mcp-servers.env
+OPENAI_API_KEY=sk-proj-...
+QDRANT_DATA_PATH=./qdrant_data
+TOOL_OFFLOADED_DATA_PATH=./tool_offloaded_data
+TRANSPORT=http
+HOST=0.0.0.0
+PORT=8000</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="cfg-nvidia" aria-labelledby="cfgbtn-nvidia" data-tab="nvidia" hidden>
+        <div class="panel">
+          <div class="panel-h"><span class="chip is-cyan">.env</span><span class="small"><span class="it">Modelli asimmetrici NVIDIA con fallback JSON e senza parametro dimensions</span><span class="en">Asymmetric NVIDIA models with JSON fallback and dimensions disabled</span></span></div>
+          <div class="panel-b">
+            <pre data-copy>CONFIG_PATH=./mcp-servers.json
+OPENAI_API_KEY=nvapi-...
+OPENAI_BASE_URL=https://integrate.api.nvidia.com/v1
+EMBEDDING_MODEL_NAME=nvidia/nemotron-3.5-embed-1b
+DESCRIPTOR_MODEL_NAME=nvidia/nemotron-3.5-bolt-e4b
+DIMENSIONS=2048
+EMBEDDING_SEND_DIMENSIONS=false
+EMBEDDING_QUERY_INPUT_TYPE=query
+EMBEDDING_DOCUMENT_INPUT_TYPE=passage
+DESCRIPTOR_STRUCTURED_OUTPUT=false
+DESCRIBE_IMAGES=false
+QDRANT_DATA_PATH=./qdrant_data
+TOOL_OFFLOADED_DATA_PATH=./tool_offloaded_data</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="cfg-local" aria-labelledby="cfgbtn-local" data-tab="local" hidden>
+        <div class="panel">
+          <div class="panel-h"><span class="chip is-accent">.env</span><span class="small"><span class="it">Endpoint separati in locale senza autenticazione obbligatoria</span><span class="en">Separate local endpoints without mandatory API keys</span></span></div>
+          <div class="panel-b">
+            <pre data-copy>CONFIG_PATH=./mcp-servers.json
+EMBEDDING_BASE_URL=http://localhost:11434/v1
+EMBEDDING_MODEL_NAME=nomic-embed-text
+DIMENSIONS=768
+EMBEDDING_SEND_DIMENSIONS=false
+DESCRIPTOR_BASE_URL=http://localhost:8080/v1
+DESCRIPTOR_MODEL_NAME=qwen2.5-7b-instruct
+DESCRIPTOR_STRUCTURED_OUTPUT=false
+DESCRIBE_IMAGES=false
+QDRANT_DATA_PATH=./qdrant_data
+TOOL_OFFLOADED_DATA_PATH=./tool_offloaded_data</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="cfg-qdrant" aria-labelledby="cfgbtn-qdrant" data-tab="qdrant" hidden>
+        <div class="panel">
+          <div class="panel-h"><span class="chip is-violet">.env</span><span class="small"><span class="it">Cluster Qdrant remoto o Docker (mutualmente esclusivo con QDRANT_DATA_PATH)</span><span class="en">Remote or Docker Qdrant cluster (mutually exclusive with QDRANT_DATA_PATH)</span></span></div>
+          <div class="panel-b">
+            <pre data-copy>CONFIG_PATH=./mcp-servers.json
+OPENAI_API_KEY=sk-proj-...
+QDRANT_URL=https://your-cluster.qdrant.io
+QDRANT_API_KEY=your-qdrant-api-key
+TOOL_OFFLOADED_DATA_PATH=./tool_offloaded_data</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FULL ENV VARS TABLE ===== -->
+  <section id="variabili" class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <h2><span class="it">Riferimento variabili d'ambiente</span><span class="en">Environment variables reference</span></h2>
+      </div>
+      <p class="section-lead"><span class="it">Tutte le chiavi validate da <code>ApiKeysSettings</code> in <code>src/omnimcp/settings.py</code>.</span><span class="en">All settings validated by <code>ApiKeysSettings</code> in <code>src/omnimcp/settings.py</code>.</span></p>
+    </div>
+
+    <div class="table-wrap reveal">
+      <table>
+        <thead>
+          <tr>
+            <th><span class="it">Variabile</span><span class="en">Variable</span></th>
+            <th>Default</th>
+            <th><span class="it">Descrizione</span><span class="en">Description</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono">CONFIG_PATH</td><td class="mono">required</td><td><span class="it">Percorso del file JSON dei server MCP</span><span class="en">Path to the MCP servers JSON configuration</span></td></tr>
+          <tr><td class="mono">TOOL_OFFLOADED_DATA_PATH</td><td class="mono">required</td><td><span class="it">Directory di salvataggio per testo chunkato, immagini e audio</span><span class="en">Directory storing chunked text, images, and audio payloads</span></td></tr>
+          <tr><td class="mono">QDRANT_DATA_PATH / QDRANT_URL</td><td class="mono">one required</td><td><span class="it">Percorso locale, <code>:memory:</code> oppure URL Qdrant remoto/Cloud</span><span class="en">Local path, <code>:memory:</code>, or remote/Cloud Qdrant URL</span></td></tr>
+          <tr><td class="mono">OPENAI_API_KEY / OPENAI_BASE_URL</td><td class="mono">None</td><td><span class="it">Chiave e URL base OpenAI-compatible (opzionali per server locali)</span><span class="en">API key and OpenAI-compatible base URL (optional for local servers)</span></td></tr>
+          <tr><td class="mono">EMBEDDING_* / DESCRIPTOR_* / VISION_*</td><td class="mono">fallback OPENAI_*</td><td><span class="it">Override granulari di <code>API_KEY</code> e <code>BASE_URL</code> per ciascun servizio</span><span class="en">Per-service <code>API_KEY</code> and <code>BASE_URL</code> overrides</span></td></tr>
+          <tr><td class="mono">DESCRIPTOR_STRUCTURED_OUTPUT</td><td class="mono">true</td><td><span class="it">Se <code>false</code>, salta <code>json_schema</code> e usa il fallback JSON</span><span class="en">When <code>false</code>, skips <code>json_schema</code> and uses JSON fallback</span></td></tr>
+          <tr><td class="mono">EMBEDDING_SEND_DIMENSIONS</td><td class="mono">true</td><td><span class="it">Disattivabile per modelli embedding che rifiutano <code>dimensions</code></span><span class="en">Disable for embedding models that reject the <code>dimensions</code> param</span></td></tr>
+          <tr><td class="mono">EMBEDDING_QUERY_INPUT_TYPE / DOCUMENT_*</td><td class="mono">None</td><td><span class="it">Valori <code>input_type</code> per modelli asimmetrici (es. <code>query</code> / <code>passage</code>)</span><span class="en"><code>input_type</code> values for asymmetric models (e.g. <code>query</code> / <code>passage</code>)</span></td></tr>
+          <tr><td class="mono">MCP_TOOL_AUTOSTART</td><td class="mono">true</td><td><span class="it">Avvia automaticamente un server fermo alla chiamata di <code>execute_tool</code></span><span class="en">Automatically starts a stopped server when calling <code>execute_tool</code></span></td></tr>
+          <tr><td class="mono">MCP_SERVER_MAX_LOOP_ERRORS</td><td class="mono">10</td><td><span class="it">Errori transitori consecutivi tollerati prima dello shutdown del worker</span><span class="en">Consecutive transient loop errors tolerated before worker shutdown</span></td></tr>
+          <tr><td class="mono">OMNIMCP_ENV_FILE / MCP_ENV_FILE</td><td class="mono">.env / None</td><td><span class="it">File dotenv dedicati caricati all'avvio prima della risoluzione configurazione</span><span class="en">Dedicated dotenv files loaded at startup prior to config resolution</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="row wrap">
+    <span>OmniMCP Engine — <span data-i18n="footer.built">Sito statico bilingue senza build step.</span></span>
+    <span>
+      <a href="https://marcoand75.github.io/" class="pill" data-i18n="footer.hub">← marcoand75.github.io</a>
+      <a href="https://github.com/marcoand75/omnimcp-studio" class="pill" data-i18n="footer.studio" target="_blank" rel="noopener noreferrer">OmniMCP-Studio</a>
+      <a href="https://github.com/marcoand75/omnimcp" target="_blank" rel="noopener noreferrer"><span class="pill" data-i18n="footer.source">Repository GitHub</span></a>
+      <span class="pill" data-i18n="footer.license">MIT</span>
+    </span>
+  </div>
+</footer>
+
+<script src="assets/i18n.js" type="module"></script>
+<script src="assets/site.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="100%" role="img" aria-label="OmniMCP Architecture and Request Flow">
+  <rect width="960" height="400" rx="14" fill="#0b1120"/>
+  <rect x="1" y="1" width="958" height="398" rx="13" fill="none" stroke="#1e293b" stroke-width="2"/>
+
+  <text x="480" y="34" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="17" font-weight="700" fill="#f8fafc">
+    Architecture &amp; Request Flow
+  </text>
+
+  <!-- Client Box -->
+  <rect x="30" y="150" width="150" height="96" rx="10" fill="#172554" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="105" y="184" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#eff6ff">LLM / MCP Client</text>
+  <text x="105" y="205" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#bfdbfe">Claude, Cursor, Studio</text>
+  <text x="105" y="224" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="10.5" fill="#93c5fd">HTTP | stdio</text>
+
+  <!-- Arrow Client -> Server -->
+  <line x1="180" y1="198" x2="220" y2="198" stroke="#38bdf8" stroke-width="2"/>
+  <polygon points="218,193 226,198 218,203" fill="#38bdf8"/>
+
+  <!-- FastMCP Server -->
+  <rect x="226" y="128" width="180" height="140" rx="10" fill="#132238" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="316" y="154" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#f8fafc">MCPServer</text>
+  <text x="316" y="172" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#94a3b8">FastMCP Gateway</text>
+  <rect x="242" y="186" width="148" height="32" rx="6" fill="#0b1324" stroke="#0284c7"/>
+  <text x="316" y="206" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11.5" fill="#7dd3fc">semantic_router</text>
+  <text x="316" y="238" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#cbd5e1">9 unified operations</text>
+  <text x="316" y="254" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#cbd5e1">Server list + hints</text>
+
+  <!-- Arrow Server -> Engine -->
+  <line x1="406" y1="198" x2="444" y2="198" stroke="#818cf8" stroke-width="2"/>
+  <polygon points="442,193 450,198 442,203" fill="#818cf8"/>
+
+  <!-- MCPEngine -->
+  <rect x="450" y="64" width="230" height="272" rx="12" fill="#161b33" stroke="#818cf8" stroke-width="1.8"/>
+  <text x="565" y="92" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14.5" font-weight="700" fill="#f8fafc">MCPEngine</text>
+
+  <rect x="468" y="108" width="194" height="44" rx="7" fill="#0f172a" stroke="#334155"/>
+  <text x="565" y="127" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#e2e8f0">Index &amp; Search Pipeline</text>
+  <text x="565" y="143" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="10" fill="#94a3b8">Descriptor + Embedding</text>
+
+  <rect x="468" y="164" width="194" height="44" rx="7" fill="#0f172a" stroke="#334155"/>
+  <text x="565" y="183" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#e2e8f0">Server Lifecycle Manager</text>
+  <text x="565" y="199" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="10" fill="#94a3b8">Auto-start + ZMQ DEALER/ROUTER</text>
+
+  <rect x="468" y="220" width="194" height="44" rx="7" fill="#0f172a" stroke="#334155"/>
+  <text x="565" y="239" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#e2e8f0">Background Task Queue</text>
+  <text x="565" y="255" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="10" fill="#94a3b8">PriorityQueue + Subscribers</text>
+
+  <rect x="468" y="276" width="194" height="44" rx="7" fill="#0f172a" stroke="#334155"/>
+  <text x="565" y="295" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#e2e8f0">ContentManager</text>
+  <text x="565" y="311" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="10" fill="#94a3b8">Chunking + Vision offload</text>
+
+  <!-- Arrows Engine -> Right Services -->
+  <line x1="680" y1="130" x2="720" y2="96" stroke="#38bdf8" stroke-width="1.6"/>
+  <line x1="680" y1="186" x2="720" y2="186" stroke="#a78bfa" stroke-width="1.6"/>
+  <line x1="680" y1="242" x2="720" y2="270" stroke="#34d399" stroke-width="1.6"/>
+  <line x1="680" y1="298" x2="720" y2="338" stroke="#fbbf24" stroke-width="1.6"/>
+
+  <!-- Right Stack -->
+  <rect x="720" y="64" width="210" height="66" rx="9" fill="#132544" stroke="#38bdf8" stroke-width="1.3"/>
+  <text x="825" y="88" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#f8fafc">Qdrant Vector Index</text>
+  <text x="825" y="106" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10.5" fill="#94a3b8">Local disk | :memory: | Cloud</text>
+  <text x="825" y="121" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="10" fill="#7dd3fc">COSINE search + filters</text>
+
+  <rect x="720" y="148" width="210" height="72" rx="9" fill="#1e1b4b" stroke="#a78bfa" stroke-width="1.3"/>
+  <text x="825" y="172" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#f8fafc">OpenAI / Compatible API</text>
+  <text x="825" y="190" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10.5" fill="#c4b5fd">OpenAI, NVIDIA NIM, vLLM, Ollama</text>
+  <text x="825" y="206" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="10" fill="#ddd6fe">per-service base_url / key</text>
+
+  <rect x="720" y="238" width="210" height="68" rx="9" fill="#064e3b" fill-opacity="0.5" stroke="#34d399" stroke-width="1.3"/>
+  <text x="825" y="262" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#f8fafc">Downstream MCP Servers</text>
+  <text x="825" y="280" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10.5" fill="#a7f3d0">stdio subprocesses &amp; HTTP</text>
+  <text x="825" y="295" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="10" fill="#6ee7b7">{env:VAR} secret expansion</text>
+
+  <rect x="720" y="320" width="210" height="50" rx="9" fill="#422006" fill-opacity="0.5" stroke="#fbbf24" stroke-width="1.3"/>
+  <text x="825" y="342" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#fef3c7">Offloaded Storage</text>
+  <text x="825" y="359" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="10" fill="#fde68a">TOOL_OFFLOADED_DATA_PATH</text>
+
+  <!-- Footer Note -->
+  <text x="480" y="384" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#64748b">
+    Windows-safe asyncio (WindowsSelectorEventLoopPolicy) • Safe UTF-8 storage • Validated ref_id retrieval
+  </text>
+</svg>

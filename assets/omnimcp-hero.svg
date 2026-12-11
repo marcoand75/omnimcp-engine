@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="100%" role="img" aria-label="OmniMCP Semantic Router Overview: Traditional MCP vs OmniMCP Meta-Tool Pattern">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#131c31"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+    <linearGradient id="goodCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f2942"/>
+      <stop offset="100%" stop-color="#132544"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="360" rx="16" fill="url(#bgGrad)"/>
+  <rect x="1" y="1" width="958" height="358" rx="15" fill="none" stroke="#1e293b" stroke-width="2"/>
+
+  <!-- Header -->
+  <text x="480" y="44" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="22" font-weight="700" fill="#f8fafc">
+    OmniMCP — Semantic Router for MCP Ecosystems
+  </text>
+  <text x="480" y="68" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" fill="#94a3b8">
+    Replace dozens of upfront tool schemas with one stable meta-tool gateway
+  </text>
+
+  <!-- Left Panel: Traditional -->
+  <rect x="36" y="92" width="414" height="232" rx="12" fill="#181826" stroke="#ef4444" stroke-opacity="0.45" stroke-width="1.5"/>
+  <rect x="56" y="110" width="160" height="24" rx="12" fill="#ef4444" fill-opacity="0.16"/>
+  <text x="136" y="126" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700" fill="#fca5a5">TRADITIONAL MCP</text>
+
+  <text x="56" y="158" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#f1f5f9">60K+ Tokens Before Prompt #1</text>
+
+  <rect x="56" y="174" width="116" height="32" rx="6" fill="#27273a" stroke="#3f3f5a"/>
+  <text x="114" y="194" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" fill="#cbd5e1">github (35)</text>
+
+  <rect x="184" y="174" width="116" height="32" rx="6" fill="#27273a" stroke="#3f3f5a"/>
+  <text x="242" y="194" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" fill="#cbd5e1">slack (11)</text>
+
+  <rect x="312" y="174" width="116" height="32" rx="6" fill="#27273a" stroke="#3f3f5a"/>
+  <text x="370" y="194" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" fill="#cbd5e1">db / fs (20)</text>
+
+  <text x="56" y="234" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" fill="#cbd5e1">• Full JSON schemas injected into every turn</text>
+  <text x="56" y="258" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" fill="#cbd5e1">• Similar tool names trigger parameter hallucinations</text>
+  <text x="56" y="282" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" fill="#cbd5e1">• Dynamic tool loading invalidates prompt cache</text>
+  <text x="56" y="306" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" fill="#fca5a5">• Large files &amp; images bloat conversation history</text>
+
+  <!-- Center Arrow -->
+  <path d="M 466 208 L 494 208" stroke="url(#accentGrad)" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="492,201 504,208 492,215" fill="#818cf8"/>
+
+  <!-- Right Panel: OmniMCP -->
+  <rect x="510" y="92" width="414" height="232" rx="12" fill="url(#goodCard)" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="1.5"/>
+  <rect x="530" y="110" width="160" height="24" rx="12" fill="#38bdf8" fill-opacity="0.18"/>
+  <text x="610" y="126" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700" fill="#7dd3fc">OMNIMCP GATEWAY</text>
+
+  <text x="530" y="158" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#f8fafc">1 Meta-Tool (~500 Tokens)</text>
+
+  <rect x="530" y="174" width="374" height="36" rx="8" fill="#0b172a" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="717" y="196" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12.5" font-weight="600" fill="#38bdf8">semantic_router(operation, ...)</text>
+
+  <text x="530" y="234" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" fill="#e2e8f0">• Semantic discovery via Qdrant vector index</text>
+  <text x="530" y="258" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" fill="#e2e8f0">• Progressive schemas fetched only when needed</text>
+  <text x="530" y="282" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" fill="#e2e8f0">• Auto-start servers + ZMQ in-process workers</text>
+  <text x="530" y="306" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" fill="#86efac">• Prompt cache stays 100% intact across turns</text>
+</svg>

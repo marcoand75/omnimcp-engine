@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://marcoand75.github.io/omnimcp/sitemap.xml

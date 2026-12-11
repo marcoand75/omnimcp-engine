@@ -1,24 +1,42 @@
-from typing import Optional
+from typing import Any, Literal, Optional
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings
-from pydantic import Field, model_validator
+
+_OPTIONAL_STR_FIELDS = (
+    "MCP_ENV_FILE",
+    "OPENAI_API_KEY",
+    "OPENAI_BASE_URL",
+    "EMBEDDING_API_KEY",
+    "EMBEDDING_BASE_URL",
+    "DESCRIPTOR_API_KEY",
+    "DESCRIPTOR_BASE_URL",
+    "VISION_API_KEY",
+    "VISION_BASE_URL",
+    "EMBEDDING_QUERY_INPUT_TYPE",
+    "EMBEDDING_DOCUMENT_INPUT_TYPE",
+    "QDRANT_DATA_PATH",
+    "QDRANT_URL",
+    "QDRANT_API_KEY",
+)
 
 
 class ApiKeysSettings(BaseSettings):
+    """Runtime configuration for OmniMCP CLI, engine, and services."""
+
     # CLI / Server settings
     CONFIG_PATH: str = Field(validation_alias="CONFIG_PATH")
-    # File dotenv dedicato con le API key per i singoli MCP (usato con {env:VAR} in mcp-servers.json)
+    # Dedicated dotenv file with API keys for MCP servers (referenced via {env:VAR} in mcp-servers.json)
     MCP_ENV_FILE: Optional[str] = Field(default=None, validation_alias="MCP_ENV_FILE")
-    TRANSPORT: str = Field("http", validation_alias="TRANSPORT")
+    TRANSPORT: Literal["http", "stdio"] = Field("http", validation_alias="TRANSPORT")
     HOST: str = Field("localhost", validation_alias="HOST")
-    PORT: int = Field(8000, validation_alias="PORT")
+    PORT: int = Field(8000, ge=1, le=65535, validation_alias="PORT")
 
-    # API Keys (opzionali: endpoint locali senza autenticazione sono supportati)
+    # API Keys (optional: local OpenAI-compatible endpoints without auth are supported)
     OPENAI_API_KEY: Optional[str] = Field(default=None, validation_alias="OPENAI_API_KEY")
-    # OpenAI-compatible endpoint generico (es. https://my-server/v1). Vuoto = OpenAI ufficiale.
+    # Generic OpenAI-compatible base URL (e.g. https://my-server/v1). Empty = official OpenAI.
     OPENAI_BASE_URL: Optional[str] = Field(default=None, validation_alias="OPENAI_BASE_URL")
 
-    # Override per servizio: se assenti si ripiega su OPENAI_API_KEY / OPENAI_BASE_URL.
-    # Utile per usare modelli distinti in locale (embedding leggero, chat dedicata, vision).
+    # Per-service overrides: fall back to OPENAI_API_KEY / OPENAI_BASE_URL when unset.
     EMBEDDING_API_KEY: Optional[str] = Field(default=None, validation_alias="EMBEDDING_API_KEY")
     EMBEDDING_BASE_URL: Optional[str] = Field(default=None, validation_alias="EMBEDDING_BASE_URL")
     DESCRIPTOR_API_KEY: Optional[str] = Field(default=None, validation_alias="DESCRIPTOR_API_KEY")
@@ -30,7 +48,7 @@ class ApiKeysSettings(BaseSettings):
     DESCRIPTOR_MODEL_NAME: str = Field("gpt-4.1-mini", validation_alias="DESCRIPTOR_MODEL_NAME")
     EMBEDDING_MODEL_NAME: str = Field("text-embedding-3-small", validation_alias="EMBEDDING_MODEL_NAME")
     VISION_MODEL_NAME: str = Field("gpt-4.1-mini", validation_alias="VISION_MODEL_NAME")
-    DIMENSIONS: int = Field(1024, validation_alias="DIMENSIONS")
+    DIMENSIONS: int = Field(1024, gt=0, validation_alias="DIMENSIONS")
 
     # OpenAI-compatible quirks
     # Set DESCRIPTOR_STRUCTURED_OUTPUT=false for servers without json_schema/structured outputs.
@@ -42,13 +60,39 @@ class ApiKeysSettings(BaseSettings):
     EMBEDDING_DOCUMENT_INPUT_TYPE: Optional[str] = Field(default=None, validation_alias="EMBEDDING_DOCUMENT_INPUT_TYPE")
 
     # Storage settings
-    INDEX_NAME: str = Field("omnimcp_idx", validation_alias="INDEX_NAME")
-    TOOL_OFFLOADED_DATA_PATH: str = Field(validation_alias="TOOL_OFFLOADED_DATA_PATH")
+    INDEX_NAME: str = Field("omnimcp_idx", min_length=1, validation_alias="INDEX_NAME")
+    TOOL_OFFLOADED_DATA_PATH: str = Field(min_length=1, validation_alias="TOOL_OFFLOADED_DATA_PATH")
 
     # Qdrant connection settings (3 modes: local path, in-memory, or remote URL)
     QDRANT_DATA_PATH: Optional[str] = Field(default=None, validation_alias="QDRANT_DATA_PATH")
     QDRANT_URL: Optional[str] = Field(default=None, validation_alias="QDRANT_URL")
     QDRANT_API_KEY: Optional[str] = Field(default=None, validation_alias="QDRANT_API_KEY")
+
+    # Rate limiting
+    MCP_SERVER_INDEX_RATE_LIMIT: int = Field(3, ge=1, validation_alias="MCP_SERVER_INDEX_RATE_LIMIT")
+    MCP_SERVER_TOOL_INDEX_RATE_LIMIT: int = Field(32, ge=1, validation_alias="MCP_SERVER_TOOL_INDEX_RATE_LIMIT")
+
+    # Background queue settings
+    BACKGROUND_MCP_TOOL_QUEUE_MAX_SUBSCRIBERS: int = Field(8, ge=1, validation_alias="BACKGROUND_MCP_TOOL_QUEUE_MAX_SUBSCRIBERS")
+    BACKGROUND_MCP_TOOL_QUEUE_SIZE: int = Field(64, ge=1, validation_alias="BACKGROUND_MCP_TOOL_QUEUE_SIZE")
+
+    # Other settings
+    MCP_SERVER_EMBEDDING_WEIGHTS: float = Field(0.1, ge=0.0, le=1.0, validation_alias="MCP_SERVER_EMBEDDING_WEIGHTS")
+    MCP_SERVER_POLLING_INTERVAL_MS: int = Field(5000, ge=50, validation_alias="MCP_SERVER_POLLING_INTERVAL_MS")
+    # Consecutive transient errors tolerated in an MCP server loop before shutting it down
+    MCP_SERVER_MAX_LOOP_ERRORS: int = Field(10, ge=1, validation_alias="MCP_SERVER_MAX_LOOP_ERRORS")
+    MAX_RESULT_TOKENS: int = Field(5000, gt=0, validation_alias="MAX_RESULT_TOKENS")
+    DESCRIBE_IMAGES: bool = Field(True, validation_alias="DESCRIBE_IMAGES")
+    # Auto-start stopped MCP servers on execute_tool to avoid wasted round-trips
+    MCP_TOOL_AUTOSTART: bool = Field(True, validation_alias="MCP_TOOL_AUTOSTART")
+
+    @field_validator(*_OPTIONAL_STR_FIELDS, mode="before")
+    @classmethod
+    def _empty_str_to_none(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            stripped = value.strip()
+            return stripped if stripped else None
+        return value
 
     @model_validator(mode="after")
     def validate_qdrant_config(self):
@@ -78,22 +122,3 @@ class ApiKeysSettings(BaseSettings):
             )
 
         return self
-
-    # Rate limiting
-    MCP_SERVER_INDEX_RATE_LIMIT: int = Field(3, validation_alias="MCP_SERVER_INDEX_RATE_LIMIT")
-    MCP_SERVER_TOOL_INDEX_RATE_LIMIT: int = Field(32, validation_alias="MCP_SERVER_TOOL_INDEX_RATE_LIMIT")
-
-    # Background queue settings
-    BACKGROUND_MCP_TOOL_QUEUE_MAX_SUBSCRIBERS: int = Field(8, validation_alias="BACKGROUND_MCP_TOOL_QUEUE_MAX_SUBSCRIBERS")
-    BACKGROUND_MCP_TOOL_QUEUE_SIZE: int = Field(64, validation_alias="BACKGROUND_MCP_TOOL_QUEUE_SIZE")
-
-    # Other settings
-    MCP_SERVER_EMBEDDING_WEIGHTS: float = Field(0.1, validation_alias="MCP_SERVER_EMBEDDING_WEIGHTS")
-    MCP_SERVER_POLLING_INTERVAL_MS: int = Field(5000, validation_alias="MCP_SERVER_POLLING_INTERVAL_MS")
-    # Errori consecutivi tollerati nel loop di un server MCP prima di chiuderlo
-    MCP_SERVER_MAX_LOOP_ERRORS: int = Field(10, validation_alias="MCP_SERVER_MAX_LOOP_ERRORS")
-    MAX_RESULT_TOKENS: int = Field(5000, validation_alias="MAX_RESULT_TOKENS")
-    DESCRIBE_IMAGES: bool = Field(True, validation_alias="DESCRIBE_IMAGES")
-    # execute_tool avvia automaticamente il server se e' fermo (riduce i tentativi falliti)
-    MCP_TOOL_AUTOSTART: bool = Field(True, validation_alias="MCP_TOOL_AUTOSTART")
-    

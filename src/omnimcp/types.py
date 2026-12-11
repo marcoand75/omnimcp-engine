@@ -1,8 +1,10 @@
+from typing import Dict, List, Literal, Optional, Self
 from pydantic import BaseModel, Field, model_validator
-from typing import Dict, List, Optional, Literal, Self
 
 
 class McpStartupConfig(BaseModel):
+    """Configuration for starting or connecting to a single MCP server."""
+
     # stdio transport fields (for local subprocess)
     command: Optional[str] = None
     args: list[str] = Field(default_factory=list)
@@ -13,7 +15,7 @@ class McpStartupConfig(BaseModel):
     headers: Dict[str, str] = Field(default_factory=dict)
 
     # shared fields
-    timeout: float = 30.0
+    timeout: float = Field(default=30.0, gt=0)
     overwrite: bool = False  # if true, re-index even if already indexed
     ignore: bool = False  # do not index this, or if exists, filter out during search. has more priority than overwrite
     hints: Optional[List[str]] = None
@@ -32,8 +34,12 @@ class McpStartupConfig(BaseModel):
             raise ValueError("Must specify either 'url' (for http transport) or 'command' (for stdio transport)")
         return self
 
+
 class McpServersConfig(BaseModel):
+    """Root configuration schema for mcp-servers.json."""
+
     mcpServers: Dict[str, McpStartupConfig]
+
 
 class McpServerDescription(BaseModel):
     title: str = Field(description="A short, descriptive technical title for the MCP server")
@@ -41,9 +47,8 @@ class McpServerDescription(BaseModel):
     capabilities: List[str] = Field(description="A list of key capabilities and features of the MCP server")
     limitations: List[str] = Field(description="A list of known limitations or constraints of the MCP server")
 
+
 class McpServerToolDescription(BaseModel):
     title: str = Field(description="A short, descriptive technical title for the tool")
     summary: str = Field(description="A brief summary of the tool's purpose and functionality")
     utterances: List[str] = Field(description="Example utterances or commands that can be used to invoke the tool")
-
-    
