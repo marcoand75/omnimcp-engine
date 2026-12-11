@@ -40,7 +40,7 @@ const DICT = {
     "notfound.title": "Pagina non trovata — OmniMCP Engine",
     "notfound.meta": "La pagina richiesta non esiste su OmniMCP Engine.",
 
-    "footer.built": "Sito statico bilingue senza build step.",
+    "footer.built": "Sito statico bilingue. Analytics GTM/GA4 con IP anonimizzato.",
     "footer.hub": "← marcoand75.github.io",
     "footer.studio": "OmniMCP-Studio",
     "footer.source": "Repository GitHub",
@@ -99,7 +99,7 @@ const DICT = {
     "notfound.title": "Page not found — OmniMCP Engine",
     "notfound.meta": "The requested page does not exist on OmniMCP Engine.",
 
-    "footer.built": "Static bilingual site with zero build step.",
+    "footer.built": "Bilingual static site. Anonymized GTM/GA4 analytics.",
     "footer.hub": "← marcoand75.github.io",
     "footer.studio": "OmniMCP-Studio",
     "footer.source": "GitHub Repository",
