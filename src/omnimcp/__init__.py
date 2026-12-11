@@ -19,7 +19,7 @@ def _package_version() -> str:
     try:
         return version("omnimcp")
     except PackageNotFoundError:
-        return "0.2.0"
+        return "0.2.1"
 
 
 def _use_selector_event_loop() -> None:

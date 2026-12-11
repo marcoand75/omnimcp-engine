@@ -6,10 +6,10 @@
 
 *Discover and execute tools across multiple MCP servers without context bloat*
 
-[![Release](https://img.shields.io/github/v/release/marcoand75/omnimcp?label=Release)](https://github.com/marcoand75/omnimcp/releases)
-[![License](https://img.shields.io/github/license/marcoand75/omnimcp)](https://github.com/marcoand75/omnimcp/blob/main/LICENSE)
-[![CI](https://github.com/marcoand75/omnimcp/actions/workflows/ci.yml/badge.svg)](https://github.com/marcoand75/omnimcp/actions/workflows/ci.yml)
-[![Website](https://img.shields.io/badge/Docs-marcoand75.github.io%2Fomnimcp-37d4a0)](https://marcoand75.github.io/omnimcp/)
+[![Release](https://img.shields.io/github/v/release/marcoand75/omnimcp-engine?label=Release)](https://github.com/marcoand75/omnimcp-engine/releases)
+[![License](https://img.shields.io/github/license/marcoand75/omnimcp-engine)](https://github.com/marcoand75/omnimcp-engine/blob/main/LICENSE)
+[![CI](https://github.com/marcoand75/omnimcp-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/marcoand75/omnimcp-engine/actions/workflows/ci.yml)
+[![Website](https://img.shields.io/badge/Docs-marcoand75.github.io%2Fomnimcp--engine-37d4a0)](https://marcoand75.github.io/omnimcp-engine/)
 [![OmniMCP-Studio](https://img.shields.io/badge/App-OmniMCP--Studio-ffa940)](https://github.com/marcoand75/omnimcp-studio)
 
 </div>
@@ -19,7 +19,7 @@
 ![OmniMCP Semantic Router Overview](assets/omnimcp-hero.svg)
 
 > **Primary Application — [OmniMCP-Studio](https://github.com/marcoand75/omnimcp-studio):**
-> This repository (`marcoand75/omnimcp`) is the customized, hardened semantic router engine built specifically to power **[OmniMCP-Studio](https://github.com/marcoand75/omnimcp-studio)** (PySide6 desktop control center, [Releases](https://github.com/marcoand75/omnimcp-studio/releases)) as a vendored core (`vendor/omnimcp`). See [NOTICE.md](NOTICE.md) for all modifications over upstream `milkymap/omnimcp`.
+> This repository (`marcoand75/omnimcp-engine`) is the customized, hardened semantic router engine built specifically to power **[OmniMCP-Studio](https://github.com/marcoand75/omnimcp-studio)** (PySide6 desktop control center, [Releases](https://github.com/marcoand75/omnimcp-studio/releases)) as a vendored core (`vendor/omnimcp`). See [NOTICE.md](NOTICE.md) for all modifications over upstream `milkymap/omnimcp`.
 
 ---
 
@@ -726,13 +726,13 @@ docker run --rm -d \
 ## Development
 
 ```bash
-git clone https://github.com/marcoand75/omnimcp.git
-cd omnimcp
+git clone https://github.com/marcoand75/omnimcp-engine.git
+cd omnimcp-engine
 uv sync
 uv run pytest
 ```
 
-Project documentation website (bilingual IT/EN, built on `SITE_STANDARD.md` v2.0): [marcoand75.github.io/omnimcp](https://marcoand75.github.io/omnimcp/) (`site/`).
+Project documentation website (bilingual IT/EN, built on `SITE_STANDARD.md` v2.0): [marcoand75.github.io/omnimcp-engine](https://marcoand75.github.io/omnimcp-engine/) (`site/`).
 
 ## Related Research
 

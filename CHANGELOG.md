@@ -1,7 +1,13 @@
 # Changelog
 
-Tutte le modifiche rilevanti a **OmniMCP Engine** (`marcoand75/omnimcp`), mantenuto come motore vendored per [OmniMCP-Studio](https://github.com/marcoand75/omnimcp-studio) e derivato da [milkymap/omnimcp](https://github.com/milkymap/omnimcp).
-All notable changes to **OmniMCP Engine** (`marcoand75/omnimcp`), maintained as the vendored engine for [OmniMCP-Studio](https://github.com/marcoand75/omnimcp-studio) and derived from [milkymap/omnimcp](https://github.com/milkymap/omnimcp).
+Tutte le modifiche rilevanti a **OmniMCP Engine** (`marcoand75/omnimcp-engine`), mantenuto come motore vendored per [OmniMCP-Studio](https://github.com/marcoand75/omnimcp-studio) e derivato da [milkymap/omnimcp](https://github.com/milkymap/omnimcp).
+All notable changes to **OmniMCP Engine** (`marcoand75/omnimcp-engine`), maintained as the vendored engine for [OmniMCP-Studio](https://github.com/marcoand75/omnimcp-studio) and derived from [milkymap/omnimcp](https://github.com/milkymap/omnimcp).
+
+## [0.2.1] - 2026-12-11
+
+### Cambiato / Changed
+- **Uniformità nome repository (`marcoand75/omnimcp-engine`)**: rinominato il repository GitHub da `marcoand75/omnimcp` a `marcoand75/omnimcp-engine` e aggiornati tutti i link in `pyproject.toml`, `README.md`, sito GitHub Pages (`https://marcoand75.github.io/omnimcp-engine/`) e metadati SEO.
+  - *EN:* **Repository rename (`marcoand75/omnimcp-engine`)**: renamed the GitHub repository from `marcoand75/omnimcp` to `marcoand75/omnimcp-engine` and updated all references in `pyproject.toml`, `README.md`, GitHub Pages (`https://marcoand75.github.io/omnimcp-engine/`), and SEO metadata.
 
 ## [0.2.0] - 2026-12-11
 

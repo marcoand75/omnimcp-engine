@@ -1,6 +1,6 @@
 [project]
 name = "omnimcp"
-version = "0.2.0"
+version = "0.2.1"
 description = "Semantic router for MCP ecosystems - Discover and execute tools across multiple MCP servers without context bloat"
 readme = "README.md"
 license = { text = "MIT" }
@@ -38,11 +38,11 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://marcoand75.github.io/omnimcp/"
-Repository = "https://github.com/marcoand75/omnimcp"
-Documentation = "https://marcoand75.github.io/omnimcp/"
-Changelog = "https://github.com/marcoand75/omnimcp/blob/main/CHANGELOG.md"
-Issues = "https://github.com/marcoand75/omnimcp/issues"
+Homepage = "https://marcoand75.github.io/omnimcp-engine/"
+Repository = "https://github.com/marcoand75/omnimcp-engine"
+Documentation = "https://marcoand75.github.io/omnimcp-engine/"
+Changelog = "https://github.com/marcoand75/omnimcp-engine/blob/main/CHANGELOG.md"
+Issues = "https://github.com/marcoand75/omnimcp-engine/issues"
 "OmniMCP-Studio" = "https://github.com/marcoand75/omnimcp-studio"
 Upstream = "https://github.com/milkymap/omnimcp"
 

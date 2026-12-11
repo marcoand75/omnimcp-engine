@@ -35,7 +35,7 @@ const DICT = {
     "config.meta": "Guida alle variabili d'ambiente, endpoint OpenAI-compatible (OpenAI, NVIDIA NIM, vLLM, Ollama), Qdrant, segreti {env:VAR} e mcp-servers.json.",
 
     "fork.title": "Fork & Validazione — OmniMCP Engine",
-    "fork.meta": "Origine upstream milkymap/omnimcp, miglioramenti locali di marcoand75/omnimcp, integrazione OmniMCP-Studio e suite pytest.",
+    "fork.meta": "Origine upstream milkymap/omnimcp, miglioramenti locali di marcoand75/omnimcp-engine, integrazione OmniMCP-Studio e suite pytest.",
 
     "notfound.title": "Pagina non trovata — OmniMCP Engine",
     "notfound.meta": "La pagina richiesta non esiste su OmniMCP Engine.",
@@ -94,7 +94,7 @@ const DICT = {
     "config.meta": "Environment variables guide, OpenAI-compatible endpoints (OpenAI, NVIDIA NIM, vLLM, Ollama), Qdrant modes, {env:VAR} secrets, and mcp-servers.json.",
 
     "fork.title": "Fork & Validation — OmniMCP Engine",
-    "fork.meta": "Upstream lineage from milkymap/omnimcp, local engineering improvements in marcoand75/omnimcp, OmniMCP-Studio integration, and pytest suite.",
+    "fork.meta": "Upstream lineage from milkymap/omnimcp, local engineering improvements in marcoand75/omnimcp-engine, OmniMCP-Studio integration, and pytest suite.",
 
     "notfound.title": "Page not found — OmniMCP Engine",
     "notfound.meta": "The requested page does not exist on OmniMCP Engine.",
