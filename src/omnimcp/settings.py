@@ -17,6 +17,9 @@ _OPTIONAL_STR_FIELDS = (
     "QDRANT_DATA_PATH",
     "QDRANT_URL",
     "QDRANT_API_KEY",
+    "USAGE_STATS_PATH",
+    "INDEX_CACHE_PATH",
+    "OMNIMCP_AUTH_TOKEN",
 )
 
 
@@ -62,6 +65,19 @@ class ApiKeysSettings(BaseSettings):
     # Storage settings
     INDEX_NAME: str = Field("omnimcp_idx", min_length=1, validation_alias="INDEX_NAME")
     TOOL_OFFLOADED_DATA_PATH: str = Field(min_length=1, validation_alias="TOOL_OFFLOADED_DATA_PATH")
+    # Optional persistent usage statistics JSON path (defaults next to TOOL_OFFLOADED_DATA_PATH)
+    USAGE_STATS_PATH: Optional[str] = Field(default=None, validation_alias="USAGE_STATS_PATH")
+    # Optional persistent tool-description schema-hash cache JSON path
+    INDEX_CACHE_PATH: Optional[str] = Field(default=None, validation_alias="INDEX_CACHE_PATH")
+    # Skip automatic indexing on `omnimcp serve` when indexed servers already exist
+    SKIP_INDEX_ON_SERVE: bool = Field(False, validation_alias="SKIP_INDEX_ON_SERVE")
+    # Cooldown (seconds) before `serve` retries a server that failed indexing (manual `index` ignores this)
+    INDEX_RETRY_COOLDOWN_SECONDS: int = Field(3600, ge=0, validation_alias="INDEX_RETRY_COOLDOWN_SECONDS")
+    # HTTP timeout and SDK retries for OpenAI-compatible descriptor calls (prevents 600s stalls on 429s)
+    LLM_REQUEST_TIMEOUT_SECONDS: float = Field(30.0, gt=0, validation_alias="LLM_REQUEST_TIMEOUT_SECONDS")
+    LLM_MAX_RETRIES: int = Field(1, ge=0, le=10, validation_alias="LLM_MAX_RETRIES")
+    # Optional Bearer / X-API-Key token protecting HTTP /mcp and /stats endpoints
+    OMNIMCP_AUTH_TOKEN: Optional[str] = Field(default=None, validation_alias="OMNIMCP_AUTH_TOKEN")
 
     # Qdrant connection settings (3 modes: local path, in-memory, or remote URL)
     QDRANT_DATA_PATH: Optional[str] = Field(default=None, validation_alias="QDRANT_DATA_PATH")

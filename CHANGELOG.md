@@ -3,6 +3,26 @@
 Tutte le modifiche rilevanti a **OmniMCP Engine** (`marcoand75/omnimcp-engine`), mantenuto come motore vendored per [OmniMCP-Studio](https://github.com/marcoand75/omnimcp-studio) e derivato da [milkymap/omnimcp](https://github.com/milkymap/omnimcp).
 All notable changes to **OmniMCP Engine** (`marcoand75/omnimcp-engine`), maintained as the vendored engine for [OmniMCP-Studio](https://github.com/marcoand75/omnimcp-studio) and derived from [milkymap/omnimcp](https://github.com/milkymap/omnimcp).
 
+## [Unreleased]
+
+### Aggiunto / Added
+- **Statistiche persistenti (`services/usage.py`)**: `UsageTracker` atomico (`usage_stats.json`) per richieste, ricerche semantiche, chiamate/errori/latenza media per ogni server MCP e per ogni tool, serie oraria 24h e ultimi 20 errori.
+  - *EN:* **Persistent usage tracking (`services/usage.py`)**: atomic `UsageTracker` (`usage_stats.json`) for requests, semantic searches, per-server/per-tool calls/errors/average latency, 24h hourly series, and last 20 errors.
+- **Endpoint HTTP `GET /health` e `GET /stats`** (`mcp_server.py`): monitoraggio live senza accedere al lock esclusivo di Qdrant.
+  - *EN:* **HTTP `GET /health` and `GET /stats` endpoints** (`mcp_server.py`): live monitoring without touching Qdrant's exclusive file lock.
+- **Autenticazione HTTP opzionale (`OMNIMCP_AUTH_TOKEN`)**: middleware `Bearer` / `X-API-Key` per proteggere `/mcp` e `/stats` su reti LAN (lasciando pubblico `/health`).
+  - *EN:* **Optional HTTP auth (`OMNIMCP_AUTH_TOKEN`)**: `Bearer` / `X-API-Key` middleware protecting `/mcp` and `/stats` on LAN networks (leaving `/health` public).
+- **Test** (`tests/test_usage_and_http.py`): copertura per `UsageTracker`, `/health`, `/stats` e autenticazione opzionale (28 test totali).
+  - *EN:* **Tests** (`tests/test_usage_and_http.py`): coverage for `UsageTracker`, `/health`, `/stats`, and optional auth (28 total tests).
+
+### Corretto / Fixed
+- **Timeout di sicurezza ZMQ (`mcp_engine.py`)**: `handle_tool_call` applica un timeout di sicurezza (`timeout + 15s`) su `recv_multipart()` per evitare blocchi infiniti.
+  - *EN:* **ZMQ safety timeout (`mcp_engine.py`)**: `handle_tool_call` enforces a safety timeout (`timeout + 15s`) on `recv_multipart()` to avoid indefinite hangs.
+- **Rilevamento `isError=True` (`mcp_engine.py`)**: errori logici restituiti dai tool MCP vengono registrati correttamente nelle statistiche e nei log.
+  - *EN:* **`isError=True` detection (`mcp_engine.py`)**: MCP tool-level errors are accurately tracked in usage stats and logs.
+- **Pulizia `list_running_servers()` (`mcp_engine.py`)**: esclude eventuali task già terminati.
+  - *EN:* **`list_running_servers()` cleanup (`mcp_engine.py`)**: excludes already finished tasks.
+
 ## [0.2.1] - 2026-12-11
 
 ### Cambiato / Changed

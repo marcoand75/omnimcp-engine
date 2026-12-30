@@ -38,11 +38,16 @@ class DescriptorService:
         openai_model_name: str,
         base_url: Optional[str] = None,
         structured_output: bool = True,
+        request_timeout: float = 30.0,
+        max_retries: int = 1,
     ):
         self.api_key = openai_api_key
         self.openai_model_name = openai_model_name
         self.base_url = base_url
         self.structured_output = structured_output
+        self.request_timeout = request_timeout
+        self.max_retries = max_retries
+        self._json_object_supported: Optional[bool] = None
         self.client: Optional[AsyncOpenAI] = None
 
     @property
@@ -50,7 +55,12 @@ class DescriptorService:
         return self.api_key or "not-needed"
 
     async def __aenter__(self) -> Self:
-        self.client = AsyncOpenAI(api_key=self.effective_api_key, base_url=self.base_url)
+        self.client = AsyncOpenAI(
+            api_key=self.effective_api_key,
+            base_url=self.base_url,
+            timeout=self.request_timeout,
+            max_retries=self.max_retries,
+        )
         return self
 
     async def __aexit__(self, exc_type, exc_value, traceback):
@@ -113,7 +123,8 @@ class DescriptorService:
         }]
 
         last_err: Optional[Exception] = None
-        for use_json_object in (True, False):
+        modes = (False,) if self._json_object_supported is False else (True, False)
+        for use_json_object in modes:
             try:
                 kwargs: Dict[str, Any] = dict(
                     messages=fallback_messages,
@@ -123,10 +134,14 @@ class DescriptorService:
                 if use_json_object:
                     kwargs["response_format"] = {"type": "json_object"}
                 resp = await self.client.chat.completions.create(**kwargs)
+                if use_json_object and self._json_object_supported is None:
+                    self._json_object_supported = True
                 text = self._message_text(resp.choices[0].message)
                 data = json.loads(_extract_json(text))
                 return response_model.model_validate(data)
             except Exception as e:
+                if use_json_object and ("response_format" in str(e).lower() or "json_object" in str(e).lower()):
+                    self._json_object_supported = False
                 last_err = e
                 continue
 

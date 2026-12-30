@@ -193,3 +193,30 @@ async def test_tools_pagination_formatting_and_server_lifespan(tmp_path):
             router_fn = tools_dict["semantic_router"].fn
             await router_fn(operation="search_tools", query="read files", enhanced=None)
             assert server.search_tools.await_args.kwargs["enhanced"] is False
+
+
+async def test_index_handles_cancelled_error_from_single_server(tmp_path, monkeypatch):
+    settings = _make_settings(tmp_path)
+    config = McpServersConfig(
+        mcpServers={
+            "already": McpStartupConfig(command="npx"),
+            "broken_http": McpStartupConfig(url="https://example.invalid/mcp"),
+        }
+    )
+
+    async with MCPEngine(api_keys_settings=settings, mcp_config=config, mode="serve") as engine:
+        await engine.index_service.add_server(
+            "already",
+            McpServerDescription(title="Already", summary="Already", capabilities=[], limitations=[]),
+            [1.0, 0.0, 0.0, 0.0],
+            nb_tools=2,
+        )
+
+        async def fake_index(server_name, startup_config):
+            if server_name == "broken_http":
+                raise asyncio.CancelledError("HTTP task group cancelled")
+            return 1
+
+        monkeypatch.setattr(engine, "index_single_mcp_server", fake_index)
+        # Must NOT raise TypeError: unsupported operand type(s) for +=: 'int' and 'CancelledError'
+        await engine.index_mcp_servers()

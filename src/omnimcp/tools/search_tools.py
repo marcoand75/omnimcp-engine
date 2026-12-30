@@ -57,6 +57,10 @@ class SearchTools:
                         "server_state": self.mcp_engine.get_server_state(srv_name)
                     })
 
+            self.mcp_engine.usage_tracker.record_search(
+                query=query,
+                results_count=len(minimal_results),
+            )
             result_text = f"Found {len(minimal_results)} results for query: '{query}'"
             if scope:
                 result_text += f" (scope: {scope})"

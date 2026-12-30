@@ -1,3 +1,4 @@
+import hmac
 from contextlib import asynccontextmanager
 from typing import Annotated, List, Literal, Optional
 
@@ -5,6 +6,9 @@ import yaml
 from fastmcp import FastMCP
 from fastmcp.tools.tool import ToolResult
 from mcp.types import TextContent
+from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.requests import Request
+from starlette.responses import JSONResponse
 
 from .log import logger
 from .mcp_engine import MCPEngine
@@ -19,6 +23,30 @@ from .tools import (
     PollTaskResultTool,
     SearchTools,
 )
+
+
+class _AuthTokenMiddleware(BaseHTTPMiddleware):
+    """Optional Bearer / X-API-Key guard for network-exposed OmniMCP HTTP servers."""
+
+    def __init__(self, app, token: str):
+        super().__init__(app)
+        self._token = token
+
+    async def dispatch(self, request: Request, call_next):
+        if request.url.path == "/health":
+            return await call_next(request)
+        provided = ""
+        auth_header = request.headers.get("authorization", "")
+        if auth_header.lower().startswith("bearer "):
+            provided = auth_header[7:].strip()
+        if not provided:
+            provided = request.headers.get("x-api-key", "").strip()
+        if not provided or not hmac.compare_digest(provided, self._token):
+            return JSONResponse(
+                {"error": "Unauthorized", "detail": "Missing or invalid Bearer / X-API-Key token."},
+                status_code=401,
+            )
+        return await call_next(request)
 
 
 class MCPServer:
@@ -50,6 +78,52 @@ class MCPServer:
             """,
             lifespan=self.lifespan,
         )
+        self._register_http_routes()
+
+    def _stats_snapshot(self) -> dict:
+        settings = self.mcp_engine.api_keys_settings
+        try:
+            from importlib.metadata import version as pkg_version
+            ver = pkg_version("omnimcp")
+        except Exception:
+            ver = "0.2.1"
+        queue_size = 0
+        if hasattr(self.mcp_engine, "priority_queue"):
+            queue_size = self.mcp_engine.priority_queue.qsize()
+        return self.mcp_engine.usage_tracker.snapshot(
+            server_states=self.mcp_engine.server_states() if hasattr(self.mcp_engine, "mcp_server_states") else {},
+            indexed_servers=self.indexed_servers,
+            ignored_servers=self.ignore_servers,
+            host=settings.HOST,
+            port=settings.PORT,
+            transport=settings.TRANSPORT,
+            qdrant_mode=self.mcp_engine.qdrant_mode(),
+            queue_size=queue_size,
+            version=ver,
+            auth_required=bool(settings.OMNIMCP_AUTH_TOKEN),
+        )
+
+    def _register_http_routes(self) -> None:
+        @self.mcp.custom_route("/health", methods=["GET"], include_in_schema=False)
+        async def health(_request: Request) -> JSONResponse:
+            snap = self._stats_snapshot()
+            return JSONResponse({
+                "status": "ok",
+                "version": snap["version"],
+                "uptime_s": snap["uptime_s"],
+                "transport": snap["transport"],
+                "host": snap["host"],
+                "port": snap["port"],
+                "qdrant_mode": snap["qdrant_mode"],
+                "auth_required": snap["auth_required"],
+                "indexed_servers": snap["indexed_servers_count"],
+                "running_servers": snap["running_servers_count"],
+                "indexed_tools": snap["indexed_tools_count"],
+            })
+
+        @self.mcp.custom_route("/stats", methods=["GET"], include_in_schema=False)
+        async def stats(_request: Request) -> JSONResponse:
+            return JSONResponse(self._stats_snapshot())
 
     async def run_server(self, transport: str, host: Optional[str] = None, port: Optional[int] = None):
         match transport:
@@ -59,7 +133,20 @@ class MCPServer:
                 if host is None or port is None:
                     logger.error("Host and port must be specified for HTTP transport")
                     raise ValueError("Host and port must be specified for HTTP transport")
-                await self.mcp.run_async(transport="http", host=host, port=port)
+                token = self.mcp_engine.api_keys_settings.OMNIMCP_AUTH_TOKEN
+                if token:
+                    import uvicorn
+                    from starlette.middleware import Middleware
+
+                    app = self.mcp.http_app(
+                        middleware=[Middleware(_AuthTokenMiddleware, token=token)],
+                    )
+                    config = uvicorn.Config(app, host=host, port=port, log_level="info")
+                    server = uvicorn.Server(config)
+                    logger.info(f"HTTP auth enabled (Bearer / X-API-Key) on http://{host}:{port}")
+                    await server.serve()
+                else:
+                    await self.mcp.run_async(transport="http", host=host, port=port)
             case _:
                 logger.error(f"Unsupported transport: {transport}")
                 raise ValueError(f"Unsupported transport: {transport}")
@@ -85,12 +172,16 @@ class MCPServer:
                     break
 
         indexed_servers = []
+        indexed_tool_counts = {}
         for payload in servers:
             server_name = payload.get("server_name")
+            nb_tools = int(payload.get("nb_tools", 0) or 0)
+            if server_name:
+                indexed_tool_counts[server_name] = nb_tools
             item = {
                 "server_name": server_name,
                 "title": payload.get("title"),
-                "nb_tools": payload.get("nb_tools", 0),
+                "nb_tools": nb_tools,
             }
             blocked_tools = self.mcp_engine.get_blocked_tools(server_name)
             if blocked_tools:
@@ -102,6 +193,8 @@ class MCPServer:
 
         additional_msg = "\n###\n".join(indexed_servers) if indexed_servers else "No indexed servers available."
         self.indexed_servers = [payload.get("server_name") for payload in servers if payload.get("server_name")]
+        if indexed_tool_counts:
+            self.mcp_engine.usage_tracker.set_indexed_tools(indexed_tool_counts)
 
         self.define_semantic_router(mcp, additional_msg)
         yield
@@ -198,6 +291,7 @@ class MCPServer:
             ref_id: Annotated[Optional[str], "Reference ID for retrieving offloaded content"] = None,
             chunk_index: Annotated[Optional[int], "Specific chunk index to retrieve (for large text content)"] = None,
         ) -> ToolResult:
+            self.mcp_engine.usage_tracker.record_request(operation)
             try:
                 match operation:
                     case "search_tools":

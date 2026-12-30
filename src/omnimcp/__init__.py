@@ -119,8 +119,9 @@ def index(**kwargs) -> None:
 @click.option("--transport", "TRANSPORT", type=click.Choice(["stdio", "http"]), default=None, envvar="TRANSPORT", help="Transport method.")
 @click.option("--host", "HOST", type=str, default=None, envvar="HOST", help="Host for HTTP transport.")
 @click.option("--port", "PORT", type=int, default=None, envvar="PORT", help="Port for HTTP transport.")
+@click.option("--skip-index", "skip_index", is_flag=True, default=False, help="Start immediately using existing index without re-indexing missing servers.")
 @_common_options
-def serve(**kwargs) -> None:
+def serve(skip_index: bool = False, **kwargs) -> None:
     """Index (if needed) and start the MCP server."""
     settings, mcp_config = _prepare_runtime(kwargs)
     print_startup_banner("serve", settings, mcp_config)
@@ -131,7 +132,18 @@ def serve(**kwargs) -> None:
             mcp_config=mcp_config,
             mode="serve",
         ) as mcp_engine:
-            await mcp_engine.index_mcp_servers()
+            should_skip = skip_index or settings.SKIP_INDEX_ON_SERVE
+            if should_skip:
+                existing = await mcp_engine.index_service.nb_servers(
+                    ignore_servers=mcp_engine.list_servers_to_ignore()
+                )
+                if existing > 0:
+                    logger.info(f"Skipping startup indexing (--skip-index): serving {existing} already-indexed servers immediately.")
+                else:
+                    logger.info("No indexed servers found yet: running initial indexing.")
+                    await mcp_engine.index_mcp_servers(respect_cooldown=True)
+            else:
+                await mcp_engine.index_mcp_servers(respect_cooldown=True)
             mcp_server = MCPServer(mcp_engine=mcp_engine)
             await mcp_server.run_server(
                 transport=settings.TRANSPORT,

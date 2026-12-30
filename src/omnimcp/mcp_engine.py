@@ -1,7 +1,9 @@
 import asyncio
 import json
+import time
 from contextlib import AsyncExitStack, asynccontextmanager, suppress
 from hashlib import sha256
+from pathlib import Path
 from typing import Any, AsyncGenerator, Dict, List, Optional, Self, Set, Tuple
 from uuid import uuid4
 
@@ -15,6 +17,8 @@ from .services.content_manager import ContentManager
 from .services.descriptor import DescriptorService
 from .services.embedding import EmbeddingService
 from .services.index import IndexService
+from .services.index_cache import IndexCache, server_signature, tool_signature
+from .services.usage import UsageTracker
 from .settings import ApiKeysSettings
 from .types import McpServerDescription, McpServersConfig, McpServerToolDescription, McpStartupConfig
 from .utilities import list_all_tools, open_mcp_session, retrieve_mcp_server_tool
@@ -27,6 +31,12 @@ class MCPEngine:
         self.api_keys_settings = api_keys_settings
         self.mcp_config = mcp_config
         self.mode = mode  # "index" or "serve"
+        default_stats = Path(api_keys_settings.TOOL_OFFLOADED_DATA_PATH).resolve().parent / "usage_stats.json"
+        stats_path = Path(api_keys_settings.USAGE_STATS_PATH) if api_keys_settings.USAGE_STATS_PATH else default_stats
+        self.usage_tracker = UsageTracker(stats_path=stats_path)
+        default_cache = Path(api_keys_settings.TOOL_OFFLOADED_DATA_PATH).resolve().parent / "index_cache.json"
+        cache_path = Path(api_keys_settings.INDEX_CACHE_PATH) if api_keys_settings.INDEX_CACHE_PATH else default_cache
+        self.index_cache = IndexCache(cache_path=cache_path)
 
     async def __aenter__(self) -> Self:
         self.resources_manager = AsyncExitStack()
@@ -57,6 +67,8 @@ class MCPEngine:
             openai_model_name=self.api_keys_settings.DESCRIPTOR_MODEL_NAME,
             base_url=self.api_keys_settings.DESCRIPTOR_BASE_URL or self.api_keys_settings.OPENAI_BASE_URL,
             structured_output=self.api_keys_settings.DESCRIPTOR_STRUCTURED_OUTPUT,
+            request_timeout=self.api_keys_settings.LLM_REQUEST_TIMEOUT_SECONDS,
+            max_retries=self.api_keys_settings.LLM_MAX_RETRIES,
         )
 
         self.embedding_service = await self.resources_manager.enter_async_context(embedding_service)
@@ -131,6 +143,8 @@ class MCPEngine:
 
             self.ctx.term()
 
+        self.usage_tracker.save(force=True)
+        self.index_cache.save(force=True)
         await self.resources_manager.aclose()
 
     @asynccontextmanager
@@ -150,9 +164,10 @@ class MCPEngine:
             socket.close(linger=0)
             logger.debug(f"Closed ZMQ socket ({socket_method}: {addr})")
 
-    async def index_mcp_servers(self) -> None:
+    async def index_mcp_servers(self, *, respect_cooldown: bool = False) -> None:
         logger.info(f"Starting indexing of {len(self.mcp_config.mcpServers)} MCP servers")
 
+        cooldown = self.api_keys_settings.INDEX_RETRY_COOLDOWN_SECONDS if respect_cooldown else 0
         tasks: List[asyncio.Task] = []
         server_tasks: List[Tuple[str, asyncio.Task]] = []
         for server_name, startup_config in self.mcp_config.mcpServers.items():
@@ -164,6 +179,12 @@ class MCPEngine:
             if server_info is not None and not startup_config.overwrite:
                 logger.info(f"[{server_name}] Skipping (already indexed)")
                 continue
+
+            if respect_cooldown and not startup_config.overwrite:
+                cooling, remaining = self.index_cache.in_failure_cooldown(server_name, cooldown)
+                if cooling:
+                    logger.info(f"[{server_name}] Skipping (recent failure cooldown, {int(remaining // 60)}m left; run 'index' to retry now)")
+                    continue
 
             task = asyncio.create_task(
                 self.protected_index_single_mcp_server(server_name, startup_config)
@@ -183,13 +204,15 @@ class MCPEngine:
         total_tools = 0
         # server_name is tracked explicitly rather than parsed from task.get_name()
         for (server_name, _), result in zip(server_tasks, results):
-            if not isinstance(result, Exception):
-                nb_success += 1
-                total_tools += result
-            else:
+            if isinstance(result, BaseException):
                 logger.error(f"[{server_name}] Failed: {result}")
+                self.index_cache.mark_server_failed(server_name, str(result))
                 nb_failures += 1
+            else:
+                nb_success += 1
+                total_tools += int(result)
 
+        self.index_cache.save(force=True)
         logger.info(f"Indexing complete: {nb_success} servers, {total_tools} tools indexed, {nb_failures} failures")
 
         if nb_failures == len(tasks):
@@ -211,14 +234,29 @@ class MCPEngine:
         tool_name: str,
         tool_description: str,
         tool_schema: Dict[str, Any],
-    ) -> McpServerToolDescription:
+    ) -> tuple[McpServerToolDescription, bool]:
+        model_name = self.api_keys_settings.DESCRIPTOR_MODEL_NAME
+        sig = tool_signature(server_name, tool_name, tool_description, tool_schema, model_name=model_name)
+        cached = self.index_cache.get_tool_description(sig)
+        if cached is not None:
+            try:
+                return McpServerToolDescription(
+                    title=cached["title"],
+                    summary=cached["summary"],
+                    utterances=cached.get("utterances") or [],
+                ), True
+            except Exception:
+                pass
+
         async with self.mcp_server_tool_semaphore:
-            return await self.descriptor_service.describe_mcp_server_tool(
+            desc = await self.descriptor_service.describe_mcp_server_tool(
                 server_name=server_name,
                 tool_name=tool_name,
                 tool_description=tool_description,
                 tool_schema=tool_schema,
             )
+            self.index_cache.set_tool_description(sig, desc.model_dump())
+            return desc, False
 
     async def index_single_mcp_server(self, server_name: str, startup_config: McpStartupConfig) -> int:
         logger.info(f"[{server_name}] Discovering tools...")
@@ -229,6 +267,14 @@ class MCPEngine:
         )
         nb_tools = len(tools.tools)
         logger.info(f"[{server_name}] Found {nb_tools} tools")
+
+        model_name = self.api_keys_settings.DESCRIPTOR_MODEL_NAME
+        srv_hash = server_signature(tools.tools, model_name=model_name)
+        if not startup_config.overwrite and self.index_cache.get_server_hash(server_name) == srv_hash:
+            existing = await self.index_service.get_server(server_name=server_name)
+            if existing is not None:
+                logger.info(f"[{server_name}] Skipping (tool schemas unchanged)")
+                return int(existing.get("nb_tools", nb_tools))
 
         logger.info(f"[{server_name}] Generating tool descriptions...")
         tasks = [
@@ -241,13 +287,18 @@ class MCPEngine:
             for tool in tools.tools
         ]
 
-        enhanced_tools: List[McpServerToolDescription | BaseException] = await asyncio.gather(*tasks, return_exceptions=True)
-        for i, res in enumerate(enhanced_tools):
-            if isinstance(res, Exception):
+        enhanced_results = await asyncio.gather(*tasks, return_exceptions=True)
+        described_tools: List[McpServerToolDescription] = []
+        cache_hits = 0
+        for i, res in enumerate(enhanced_results):
+            if isinstance(res, BaseException):
                 logger.error(f"[{server_name}] Error describing tool '{tools.tools[i].name}': {res}")
                 raise RuntimeError(f"Failed to describe all tools from server '{server_name}'") from res
-
-        described_tools: List[McpServerToolDescription] = enhanced_tools  # type: ignore[assignment]
+            desc, from_cache = res
+            described_tools.append(desc)
+            if from_cache:
+                cache_hits += 1
+        logger.info(f"[{server_name}] Described {nb_tools} tools ({cache_hits} cached, {nb_tools - cache_hits} generated)")
 
         logger.info(f"[{server_name}] Generating server description...")
         server_description: McpServerDescription = await self.descriptor_service.describe_mcp_server(
@@ -301,6 +352,8 @@ class MCPEngine:
         )
 
         logger.info(f"[{server_name}] Done ({nb_tools} tools)")
+        self.usage_tracker.set_indexed_tools({server_name: nb_tools})
+        self.index_cache.mark_server_indexed(server_name, srv_hash, nb_tools)
         return nb_tools
 
     async def subscriber(self):
@@ -341,7 +394,12 @@ class MCPEngine:
                     content_block_dict.pop("annotations", None)
                     content_block_dict.pop("meta", None)
                     content.append(content_block_dict)
-                tool_call_result = json.dumps({"status": True, "content": content}).encode("utf-8")
+                is_error = bool(getattr(result, "isError", False))
+                tool_call_result = json.dumps({
+                    "status": not is_error,
+                    "content": content,
+                    "error_message": "Tool returned an error result" if is_error else None,
+                }).encode("utf-8")
         except TimeoutError:
             logger.error(f"Timeout while executing tool '{tool_name}'")
             tool_call_result = json.dumps({"status": False, "error_message": "Tool execution timed out"}).encode("utf-8")
@@ -519,20 +577,46 @@ class MCPEngine:
         arguments: Optional[dict] = None,
         timeout: float = 60,
     ) -> List[Dict[str, Any]]:
+        started = time.monotonic()
         server_hash = sha256(server_name.encode("utf-8")).hexdigest()
-        async with self.create_socket(zmq.DEALER, "connect", f"inproc://{server_hash}") as socket:
-            await socket.send_multipart([b""], flags=zmq.SNDMORE)
-            await socket.send_json({
-                "tool_name": tool_name,
-                "tool_arguments": arguments or {},
-                "timeout": timeout,
-            })
-            _, encoded_response = await socket.recv_multipart()
-            response: Dict[str, Any] = json.loads(encoded_response.decode("utf-8"))
-            if response["status"]:
-                return response["content"]
-            error_message = response.get("error_message", "Unknown error")
-            raise RuntimeError(f"Error executing tool '{tool_name}' on server '{server_name}': {error_message}")
+        safety_timeout = max(float(timeout), 1.0) + 15.0
+        try:
+            async with self.create_socket(zmq.DEALER, "connect", f"inproc://{server_hash}") as socket:
+                await socket.send_multipart([b""], flags=zmq.SNDMORE)
+                await socket.send_json({
+                    "tool_name": tool_name,
+                    "tool_arguments": arguments or {},
+                    "timeout": timeout,
+                })
+                _, encoded_response = await asyncio.wait_for(socket.recv_multipart(), timeout=safety_timeout)
+                response: Dict[str, Any] = json.loads(encoded_response.decode("utf-8"))
+                duration_ms = round((time.monotonic() - started) * 1000.0, 1)
+                if response.get("status"):
+                    self.usage_tracker.record_tool_call(server_name, tool_name, True, duration_ms)
+                    logger.info(f"Tool call [{server_name}/{tool_name}] ok ({duration_ms:.0f}ms)")
+                    return response["content"]
+                error_message = response.get("error_message") or "Unknown error"
+                self.usage_tracker.record_tool_call(server_name, tool_name, False, duration_ms, error=error_message)
+                logger.warning(f"Tool call [{server_name}/{tool_name}] error ({duration_ms:.0f}ms): {error_message}")
+                # If tool returned structured content alongside isError=True, surface it clearly
+                if response.get("content"):
+                    texts = [b.get("text", "") for b in response["content"] if isinstance(b, dict) and b.get("type") == "text"]
+                    if texts:
+                        error_message = " | ".join(t[:300] for t in texts if t)
+                raise RuntimeError(f"Error executing tool '{tool_name}' on server '{server_name}': {error_message}")
+        except TimeoutError as exc:
+            duration_ms = round((time.monotonic() - started) * 1000.0, 1)
+            msg = f"Timed out waiting for response from server '{server_name}' after {safety_timeout:.0f}s"
+            self.usage_tracker.record_tool_call(server_name, tool_name, False, duration_ms, error=msg)
+            logger.error(f"Tool call [{server_name}/{tool_name}] timeout ({duration_ms:.0f}ms)")
+            raise RuntimeError(msg) from exc
+        except RuntimeError:
+            raise
+        except Exception as exc:
+            duration_ms = round((time.monotonic() - started) * 1000.0, 1)
+            self.usage_tracker.record_tool_call(server_name, tool_name, False, duration_ms, error=str(exc))
+            logger.error(f"Tool call [{server_name}/{tool_name}] failed ({duration_ms:.0f}ms): {exc}")
+            raise
 
     async def execute_tool(
         self,
@@ -628,7 +712,14 @@ class MCPEngine:
             return False, None, str(e)
 
     def list_running_servers(self) -> list:
-        return list(self.mcp_server_tasks.keys())
+        return [name for name, task in self.mcp_server_tasks.items() if not task.done()]
+
+    def qdrant_mode(self) -> str:
+        if self.api_keys_settings.QDRANT_URL:
+            return "remote"
+        if self.api_keys_settings.QDRANT_DATA_PATH == ":memory:":
+            return "memory"
+        return "local"
 
     def list_servers_to_ignore(self) -> Optional[list]:
         if not self.mcp_config:

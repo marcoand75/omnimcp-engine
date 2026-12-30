@@ -120,6 +120,9 @@ async def retrieve_mcp_server_tool(server_name: str, mcp_startup_config: McpStar
         tools_result = await list_all_tools(session)
         logger.info(f"Retrieved {len(tools_result.tools)} tools from MCP server '{server_name}'")
         return tools_result
+    except asyncio.CancelledError as exc:
+        primary_error = exc
+        raise RuntimeError(f"MCP discovery cancelled for server '{server_name}'") from exc
     except BaseException as exc:
         primary_error = exc
         raise
