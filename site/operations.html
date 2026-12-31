@@ -240,8 +240,8 @@
           </tr>
           <tr>
             <td class="mono">omnimcp serve</td>
-            <td><span class="it">Indicizza eventuali server mancanti e avvia il server FastMCP</span><span class="en">Indexes missing servers if needed and launches the FastMCP server</span></td>
-            <td class="mono">--transport [http|stdio], --host, --port, --describe-images/--no-describe-images</td>
+            <td><span class="it">Avvia il server FastMCP (con endpoint <code>/mcp</code>, <code>GET /health</code> e <code>GET /stats</code> in HTTP)</span><span class="en">Launches the FastMCP server (exposing <code>/mcp</code>, <code>GET /health</code>, and <code>GET /stats</code> over HTTP)</span></td>
+            <td class="mono">--transport [http|stdio], --host, --port, --skip-index, --describe-images/--no-describe-images</td>
           </tr>
         </tbody>
       </table>

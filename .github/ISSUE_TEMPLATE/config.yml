@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentazione / Documentation
+    url: https://marcoand75.github.io/omnimcp-engine/
+    about: Guide e riferimento API/CLI bilingue (IT/EN)
+  - name: OmniMCP-Studio (Desktop UI)
+    url: https://github.com/marcoand75/omnimcp-studio/issues
+    about: Segnala problemi specifici dell'interfaccia grafica PySide6

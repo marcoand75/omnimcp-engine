@@ -12,7 +12,7 @@ on:
       - "tools/check_site.py"
       - ".github/workflows/pages.yml"
   pull_request:
-    type: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
 
 permissions:

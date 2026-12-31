@@ -74,8 +74,9 @@
         <span class="en">Derived from MIT-licensed <code>milkymap/omnimcp</code> (Ibrahima BA), extended in <code>marcoand75/omnimcp-engine</code>, consumed as a vendored dependency by OmniMCP-Studio, and verified by an automated <code>pytest</code> suite.</span>
       </p>
       <div class="badges">
+        <span class="badge"><b>v0.3.0</b></span>
         <span class="badge"><b>MIT</b> License</span>
-        <span class="badge"><b>26</b> pytest tests</span>
+        <span class="badge"><b>31</b> pytest tests</span>
         <span class="badge"><b>OmniMCP-Studio</b> Ready</span>
       </div>
     </div>
@@ -115,7 +116,7 @@
       </article>
       <article class="callout">
         <h3><span class="it">Distribuzione &amp; Docs</span><span class="en">Releases &amp; Docs</span></h3>
-        <p><span class="it">Pacchetti pronti su <a href="https://github.com/marcoand75/omnimcp-studio/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a> e guide dettagliate in <a href="https://github.com/marcoand75/omnimcp-studio/tree/main/docs" target="_blank" rel="noopener noreferrer">docs/</a>.</span><span class="en">Ready-to-run builds on <a href="https://github.com/marcoand75/omnimcp-studio/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a> with detailed guides under <a href="https://github.com/marcoand75/omnimcp-studio/tree/main/docs" target="_blank" rel="noopener noreferrer">docs/</a>.</span></p>
+        <p><span class="it">Pacchetti pronti su <a href="https://github.com/marcoand75/omnimcp-studio/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a> e guide dettagliate in <a href="https://github.com/marcoand75/omnimcp-studio/tree/master/docs" target="_blank" rel="noopener noreferrer">docs/</a>.</span><span class="en">Ready-to-run builds on <a href="https://github.com/marcoand75/omnimcp-studio/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a> with detailed guides under <a href="https://github.com/marcoand75/omnimcp-studio/tree/master/docs" target="_blank" rel="noopener noreferrer">docs/</a>.</span></p>
       </article>
     </div>
   </section>
@@ -152,9 +153,9 @@
       </article>
 
       <article class="roadmap-card">
-        <div class="roadmap-phase"><span class="roadmap-year">04 · QA</span><span class="chip is-accent">26 Tests</span></div>
-        <h3><span class="it">Sicurezza &amp; Suite Pytest</span><span class="en">Security &amp; Pytest Suite</span></h3>
-        <p><span class="it">I/O UTF-8 su Windows, validazione <code>ref_id</code> anti path-traversal, JSON Schema nullable e 26 test automatizzati in <code>tests/</code>.</span><span class="en">UTF-8 file I/O on Windows, path-traversal protection on <code>ref_id</code>, nullable JSON schemas, and 26 automated tests.</span></p>
+        <div class="roadmap-phase"><span class="roadmap-year">04 · QA &amp; v0.3.0</span><span class="chip is-accent">31 Tests</span></div>
+        <h3><span class="it">Cache Indice, Telemetria HTTP &amp; Pytest</span><span class="en">Index Cache, HTTP Telemetry &amp; Pytest</span></h3>
+        <p><span class="it">Cache SHA-256 (<code>index_cache.py</code>), <code>usage_stats.json</code>, endpoint <code>/health</code> e <code>/stats</code>, token <code>OMNIMCP_AUTH_TOKEN</code>, <code>--skip-index</code>, fix <code>CancelledError</code> e 31 test in <code>tests/</code>.</span><span class="en">SHA-256 cache (<code>index_cache.py</code>), <code>usage_stats.json</code>, <code>/health</code> and <code>/stats</code> endpoints, <code>OMNIMCP_AUTH_TOKEN</code>, <code>--skip-index</code>, <code>CancelledError</code> fix, and 31 tests.</span></p>
         <div class="chips"><span class="chip">uv run pytest</span></div>
       </article>
     </div>
@@ -184,8 +185,8 @@
       </div>
       <div class="process-step">
         <div>
-          <h3><code>test_index_service.py</code>, <code>test_engine_and_tools.py</code> &amp; <code>test_cli_and_logging.py</code></h3>
-          <p><span class="it">CRUD Qdrant multi-pagina, lock concorrenti di startup, coda background, paginazione tool, schema <code>semantic_router</code> e uscita CLI su <code>stderr</code>.</span><span class="en">Multi-page Qdrant CRUD, concurrent startup locks, background queue, tool pagination, <code>semantic_router</code> schema, and <code>stderr</code> CLI output.</span></p>
+          <h3><code>test_index_service.py</code>, <code>test_index_cache.py</code>, <code>test_usage_and_http.py</code>, <code>test_engine_and_tools.py</code> &amp; <code>test_cli_and_logging.py</code></h3>
+          <p><span class="it">CRUD Qdrant multi-pagina, cache SHA-256 con cooldown, statistiche persistenti, endpoint <code>/health</code>/<code>/stats</code>, auth opzionale, lock concorrenti, regressione <code>CancelledError</code>, paginazione tool e CLI su <code>stderr</code>.</span><span class="en">Multi-page Qdrant CRUD, SHA-256 cache with cooldown, persistent usage stats, <code>/health</code>/<code>/stats</code> endpoints, optional auth, concurrent locks, <code>CancelledError</code> regression, tool pagination, and <code>stderr</code> CLI output.</span></p>
         </div>
       </div>
     </div>

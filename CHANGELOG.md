@@ -6,22 +6,42 @@ All notable changes to **OmniMCP Engine** (`marcoand75/omnimcp-engine`), maintai
 ## [Unreleased]
 
 ### Aggiunto / Added
+
+### Modificato / Changed
+
+### Corretto / Fixed
+
+## [0.3.0] - 2026-12-31
+
+### Aggiunto / Added
+- **Cache persistente degli schemi e delle descrizioni (`services/index_cache.py`)**: firma SHA-256 per singolo tool e per server (`index_cache.json`), salto automatico delle descrizioni LLM invariate e cooldown sui fallimenti (`INDEX_RETRY_COOLDOWN_SECONDS=3600`).
+  - *EN:* **Persistent schema & description cache (`services/index_cache.py`)**: per-tool and per-server SHA-256 signatures (`index_cache.json`), automatic skip of unchanged LLM descriptions, and failure cooldown (`INDEX_RETRY_COOLDOWN_SECONDS=3600`).
+- **Avvio rapido con `--skip-index` (`__init__.py`, `settings.py`)**: nuova opzione CLI `--skip-index` e variabile `SKIP_INDEX_ON_SERVE` per avviare `omnimcp serve` riutilizzando subito l'indice Qdrant esistente.
+  - *EN:* **Fast startup via `--skip-index` (`__init__.py`, `settings.py`)**: new CLI flag `--skip-index` and `SKIP_INDEX_ON_SERVE` env var to start `omnimcp serve` directly against the existing Qdrant index.
 - **Statistiche persistenti (`services/usage.py`)**: `UsageTracker` atomico (`usage_stats.json`) per richieste, ricerche semantiche, chiamate/errori/latenza media per ogni server MCP e per ogni tool, serie oraria 24h e ultimi 20 errori.
   - *EN:* **Persistent usage tracking (`services/usage.py`)**: atomic `UsageTracker` (`usage_stats.json`) for requests, semantic searches, per-server/per-tool calls/errors/average latency, 24h hourly series, and last 20 errors.
 - **Endpoint HTTP `GET /health` e `GET /stats`** (`mcp_server.py`): monitoraggio live senza accedere al lock esclusivo di Qdrant.
   - *EN:* **HTTP `GET /health` and `GET /stats` endpoints** (`mcp_server.py`): live monitoring without touching Qdrant's exclusive file lock.
 - **Autenticazione HTTP opzionale (`OMNIMCP_AUTH_TOKEN`)**: middleware `Bearer` / `X-API-Key` per proteggere `/mcp` e `/stats` su reti LAN (lasciando pubblico `/health`).
   - *EN:* **Optional HTTP auth (`OMNIMCP_AUTH_TOKEN`)**: `Bearer` / `X-API-Key` middleware protecting `/mcp` and `/stats` on LAN networks (leaving `/health` public).
-- **Test** (`tests/test_usage_and_http.py`): copertura per `UsageTracker`, `/health`, `/stats` e autenticazione opzionale (28 test totali).
-  - *EN:* **Tests** (`tests/test_usage_and_http.py`): coverage for `UsageTracker`, `/health`, `/stats`, and optional auth (28 total tests).
+- **Resilienza chiamate LLM (`settings.py`, `services/descriptor.py`)**: nuovi parametri `LLM_REQUEST_TIMEOUT_SECONDS=30` e `LLM_MAX_RETRIES=1`, più cache in memoria del supporto `json_object` per evitare chiamate ripetute in errore.
+  - *EN:* **LLM call resilience (`settings.py`, `services/descriptor.py`)**: added `LLM_REQUEST_TIMEOUT_SECONDS=30` and `LLM_MAX_RETRIES=1`, plus cached `_json_object_supported` detection to avoid repeated failing calls.
+- **Governance & Community**: aggiunti `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, template Issue/PR e `dependabot.yml`.
+  - *EN:* **Governance & Community**: added `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, Issue/PR templates, and `dependabot.yml`.
+- **Test** (`tests/test_usage_and_http.py`, `tests/test_index_cache.py`, `tests/test_engine_and_tools.py`): copertura per `UsageTracker`, `IndexCache`, `/health`, `/stats`, autenticazione opzionale e regressione `CancelledError` (**31 test totali**).
+  - *EN:* **Tests** (`tests/test_usage_and_http.py`, `tests/test_index_cache.py`, `tests/test_engine_and_tools.py`): coverage for `UsageTracker`, `IndexCache`, `/health`, `/stats`, optional auth, and `CancelledError` regression (**31 total tests**).
 
 ### Corretto / Fixed
+- **Crash `CancelledError` durante l'indicizzazione (`mcp_engine.py`, `utilities.py`)**: corretto il controllo `asyncio.gather(..., return_exceptions=True)` da `Exception` a `BaseException` (Python 3.12+) e incapsulato `CancelledError` in `RuntimeError` dentro `retrieve_mcp_server_tool`.
+  - *EN:* **`CancelledError` crash during indexing (`mcp_engine.py`, `utilities.py`)**: fixed `asyncio.gather(..., return_exceptions=True)` checks from `Exception` to `BaseException` (Python 3.12+) and wrapped `CancelledError` into `RuntimeError` in `retrieve_mcp_server_tool`.
 - **Timeout di sicurezza ZMQ (`mcp_engine.py`)**: `handle_tool_call` applica un timeout di sicurezza (`timeout + 15s`) su `recv_multipart()` per evitare blocchi infiniti.
   - *EN:* **ZMQ safety timeout (`mcp_engine.py`)**: `handle_tool_call` enforces a safety timeout (`timeout + 15s`) on `recv_multipart()` to avoid indefinite hangs.
 - **Rilevamento `isError=True` (`mcp_engine.py`)**: errori logici restituiti dai tool MCP vengono registrati correttamente nelle statistiche e nei log.
   - *EN:* **`isError=True` detection (`mcp_engine.py`)**: MCP tool-level errors are accurately tracked in usage stats and logs.
 - **Pulizia `list_running_servers()` (`mcp_engine.py`)**: esclude eventuali task già terminati.
   - *EN:* **`list_running_servers()` cleanup (`mcp_engine.py`)**: excludes already finished tasks.
+- **Workflow GitHub Pages (`pages.yml`)**: corretto `type:` -> `types:` nel trigger `pull_request`.
+  - *EN:* **GitHub Pages workflow (`pages.yml`)**: fixed `type:` -> `types:` in `pull_request` trigger.
 
 ## [0.2.1] - 2026-12-11
 

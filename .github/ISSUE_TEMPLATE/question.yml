@@ -1,0 +1,11 @@
+name: Question / Domanda
+description: Fai una domanda sulla configurazione o sull'uso di OmniMCP Engine
+title: "[Question]: "
+labels: ["question"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Domanda / Question
+    validations:
+      required: true

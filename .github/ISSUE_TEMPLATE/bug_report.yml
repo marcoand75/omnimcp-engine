@@ -1,0 +1,35 @@
+name: Bug report / Segnalazione bug
+description: Segnala un errore o comportamento inatteso in OmniMCP Engine
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Descrizione / Description
+      description: Cosa è successo e cosa ti aspettavi.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Passi per riprodurre / Steps to reproduce
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versione / Version (es. v0.3.0)
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: OS & Python (es. Windows 11, Python 3.12)
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log (rimuovi eventuali API key / remove any API keys)
+      render: text
