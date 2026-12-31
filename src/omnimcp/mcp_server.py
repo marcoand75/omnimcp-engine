@@ -86,7 +86,7 @@ class MCPServer:
             from importlib.metadata import version as pkg_version
             ver = pkg_version("omnimcp")
         except Exception:
-            ver = "0.2.1"
+            ver = "0.3.1"
         queue_size = 0
         if hasattr(self.mcp_engine, "priority_queue"):
             queue_size = self.mcp_engine.priority_queue.qsize()

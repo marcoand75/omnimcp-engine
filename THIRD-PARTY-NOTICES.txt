@@ -1,0 +1,88 @@
+THIRD-PARTY SOFTWARE NOTICES AND INFORMATION
+OmniMCP Engine (`marcoand75/omnimcp-engine`)
+
+This package is a modified derivative of OmniMCP (`milkymap/omnimcp`),
+originally created and copyrighted by Ibrahima BA (MIT License),
+maintained and customized by Marco Andreacchio (marcoand75) for
+OmniMCP-Studio (`https://github.com/marcoand75/omnimcp-studio`).
+
+Notice requirements and full MIT license text are preserved in `LICENSE`
+and `NOTICE.md`.
+
+----------------------------------------------------------------------
+UPSTREAM ATTRIBUTION
+----------------------------------------------------------------------
+OmniMCP
+Copyright (c) 2025 Ibrahima BA
+Repository: https://github.com/milkymap/omnimcp
+License: MIT
+
+----------------------------------------------------------------------
+RUNTIME DEPENDENCIES (declared in pyproject.toml)
+----------------------------------------------------------------------
+1. click (>=8.3.1)
+   Copyright (c) 2014 Pallets
+   License: BSD-3-Clause
+
+2. fastmcp (>=2.13.1)
+   Copyright (c) Jeremiah Lowin / Prefect Technologies, Inc.
+   License: Apache-2.0
+
+3. mcp (>=1.22.0)
+   Model Context Protocol Python SDK
+   Copyright (c) Anthropic, PBC / Model Context Protocol Contributors
+   License: MIT
+
+4. openai (>=2.8.1)
+   Official OpenAI Python API library
+   Copyright (c) OpenAI
+   License: Apache-2.0
+
+5. pydantic (>=2.12.4)
+   Copyright (c) Samuel Colvin and individual contributors
+   License: MIT
+
+6. pydantic-settings (>=2.12.0)
+   Copyright (c) Samuel Colvin and individual contributors
+   License: MIT
+
+7. python-dotenv (>=1.0.0)
+   Copyright (c) Saurabh Kumar
+   License: BSD-3-Clause
+
+8. pyzmq (>=27.1.0)
+   Python bindings for ZeroMQ
+   Copyright (c) Brian E. Granger, Min Ragan-Kelley / PyZMQ Contributors
+   License: BSD-3-Clause
+
+9. qdrant-client (>=1.16.0)
+   Copyright (c) Qdrant Solutions GmbH
+   License: Apache-2.0
+
+10. tenacity (>=9.1.2)
+    Copyright (c) Julien Danjou
+    License: Apache-2.0
+
+11. tiktoken (>=0.12.0)
+    Copyright (c) OpenAI
+    License: MIT
+
+12. tornado (>=6.1)
+    Copyright (c) The Tornado Authors
+    License: Apache-2.0
+
+----------------------------------------------------------------------
+DEVELOPMENT / TEST DEPENDENCIES
+----------------------------------------------------------------------
+13. pytest (>=9.0.1)
+    Copyright (c) Holger Krekel and others
+    License: MIT
+
+14. pytest-asyncio (>=1.3.0)
+    Copyright (c) Tin Tvrtkovic
+    License: Apache-2.0
+
+----------------------------------------------------------------------
+This file summarizes attribution and license classes from upstream
+package metadata; authoritative license texts remain with each
+respective upstream distribution.

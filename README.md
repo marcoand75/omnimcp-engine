@@ -11,6 +11,9 @@
 [![CI](https://github.com/marcoand75/omnimcp-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/marcoand75/omnimcp-engine/actions/workflows/ci.yml)
 [![Website](https://img.shields.io/badge/Docs-marcoand75.github.io%2Fomnimcp--engine-37d4a0)](https://marcoand75.github.io/omnimcp-engine/)
 [![OmniMCP-Studio](https://img.shields.io/badge/App-OmniMCP--Studio-ffa940)](https://github.com/marcoand75/omnimcp-studio)
+[![Author](https://img.shields.io/badge/Maintainer-marcoand75-5b6bff)](https://marcoand75.github.io/)
+
+> **[Italiano (README.it.md)](README.it.md)** · **[Technical Docs](docs/en/ARCHITECTURE.md)** · **[Desktop App (OmniMCP-Studio)](https://github.com/marcoand75/omnimcp-studio)**
 
 </div>
 
@@ -191,8 +194,14 @@ With OmniMCP: Discover → Execute → Coordinate. Seamlessly.
 ## Installation
 
 ```bash
-uv pip install omnimcp  # or: uv add omnimcp
+# Install from source repository or use bundled with OmniMCP-Studio
+git clone https://github.com/marcoand75/omnimcp-engine.git
+cd omnimcp-engine
+uv sync
+uv run omnimcp --version
 ```
+
+> Desktop users on Windows can download **[OmniMCP-Studio](https://github.com/marcoand75/omnimcp-studio/releases)**, which bundles and manages OmniMCP Engine graphically out of the box.
 
 ## Configuration
 
@@ -247,6 +256,13 @@ OmniMCP requires several environment variables to operate. You must configure th
 | `DESCRIBE_IMAGES` | `true` | Use vision model to describe offloaded images |
 | `MCP_TOOL_AUTOSTART` | `true` | Automatically start a stopped server when `execute_tool` is called |
 | `MCP_SERVER_MAX_LOOP_ERRORS` | `10` | Consecutive transient loop errors tolerated before shutting down a server |
+| `SKIP_INDEX_ON_SERVE` | `false` | Skip indexing during `serve` when Qdrant already holds indexed servers (`--skip-index`) |
+| `INDEX_RETRY_COOLDOWN_SECONDS` | `3600` | Cooldown window (seconds) before `serve` retries a previously failed server |
+| `INDEX_CACHE_PATH` | `<TOOL_OFFLOADED_DATA_PATH>/index_cache.json` | SHA-256 tool schema cache avoiding duplicate LLM/embedding work |
+| `USAGE_STATS_PATH` | `<TOOL_OFFLOADED_DATA_PATH>/usage_stats.json` | Atomic usage statistics file path |
+| `LLM_REQUEST_TIMEOUT_SECONDS` | `30.0` | Timeout (seconds) per descriptor LLM HTTP request |
+| `LLM_MAX_RETRIES` | `1` | SDK retries for descriptor LLM requests (`0..10`) |
+| `OMNIMCP_AUTH_TOKEN` | *(unset)* | Optional `Bearer` / `X-API-Key` token protecting HTTP `/mcp` and `/stats` (`/health` remains open) |
 
 **Setup methods:**
 
@@ -647,21 +663,15 @@ poll_task_result(task_id)
 
 ## Docker
 
-OmniMCP can be run in a Docker container with full support for both `npx` (Node.js MCP servers) and `uvx` (Python MCP servers).
+OmniMCP Engine can run inside a Docker container with Node.js (`npx`) and Python (`uvx`) runtime support for downstream MCP servers.
 
-### Pull from Docker Hub
-
-```bash
-docker pull milkymap/omnimcp:latest
-```
-
-[![Docker Hub](https://img.shields.io/docker/v/milkymap/omnimcp?label=Docker%20Hub&logo=docker)](https://hub.docker.com/r/milkymap/omnimcp)
-
-### Build Locally (Optional)
+### Build Locally from This Repository
 
 ```bash
-docker build -t omnimcp:latest -f Dockerfile .
+docker build -t omnimcp-engine:latest -f Dockerfile .
 ```
+
+> Note: This fork (`marcoand75/omnimcp-engine`) includes v0.3+ hardening (`/health`, `/stats`, `OMNIMCP_AUTH_TOKEN`, `index_cache`, OpenAI-compatible provider quirks). Build the local image rather than pulling the unmodified upstream `milkymap/omnimcp` Docker tag.
 
 ### Run
 
@@ -673,7 +683,7 @@ docker run --rm -it \
   -v /path/to/mcp-servers.json:/app/config/mcp-servers.json:ro \
   --env-file .env.docker \
   -p 8000:8000 \
-  milkymap/omnimcp:latest serve
+  omnimcp-engine:latest serve
 ```
 
 **With remote Qdrant (Cloud or Docker):**
@@ -683,7 +693,7 @@ docker run --rm -it \
   -v /path/to/mcp-servers.json:/app/config/mcp-servers.json:ro \
   --env-file .env.docker \
   -p 8000:8000 \
-  milkymap/omnimcp:latest serve
+  omnimcp-engine:latest serve
 ```
 
 **Environment file** (`.env.docker`) - choose ONE Qdrant mode:
@@ -694,6 +704,8 @@ TOOL_OFFLOADED_DATA_PATH=/data/tool_offloaded_data
 TRANSPORT=http
 HOST=0.0.0.0
 PORT=8000
+# Optional LAN protection:
+# OMNIMCP_AUTH_TOKEN=change-me
 
 # Option 1: Local Qdrant storage
 QDRANT_DATA_PATH=/data/qdrant
@@ -705,34 +717,45 @@ QDRANT_DATA_PATH=/data/qdrant
 
 **Available commands:**
 ```bash
-# Show help
-docker run --rm milkymap/omnimcp:latest --help
+# Show help and version
+docker run --rm omnimcp-engine:latest --version
 
 # Index servers
 docker run --rm \
   -v /path/to/mcp-servers.json:/app/config/mcp-servers.json:ro \
   --env-file .env.docker \
-  milkymap/omnimcp:latest index
+  omnimcp-engine:latest index
 
-# Serve (HTTP mode)
+# Serve (HTTP mode, optionally with --skip-index)
 docker run --rm -d \
   -v /path/to/mcp-servers.json:/app/config/mcp-servers.json:ro \
   --env-file .env.docker \
   -p 8000:8000 \
   --name omnimcp \
-  milkymap/omnimcp:latest serve
+  omnimcp-engine:latest serve --skip-index
 ```
 
-## Development
+## HTTP Health, Stats & Optional Auth
+
+When `TRANSPORT=http` is active:
+- `GET /health`: Qdrant-lock-free liveness probe (public).
+- `GET /stats`: persistent `UsageTracker` snapshot (requests, semantic searches, per-server/per-tool counts and average latency, 24h series, last 20 errors).
+- `OMNIMCP_AUTH_TOKEN`: when set, both `/mcp` and `/stats` enforce `Authorization: Bearer <token>` or `X-API-Key: <token>`.
+
+## Development & Documentation
 
 ```bash
 git clone https://github.com/marcoand75/omnimcp-engine.git
 cd omnimcp-engine
-uv sync
-uv run pytest
+uv sync --frozen
+uv run --frozen pytest -v
+uv run --frozen python tools/check_site.py --config site.config.json
+uv build
 ```
 
-Project documentation website (bilingual IT/EN, built on `SITE_STANDARD.md` v2.0): [marcoand75.github.io/omnimcp-engine](https://marcoand75.github.io/omnimcp-engine/) (`site/`).
+- **Bilingual technical docs**: [docs/README.md](docs/README.md) (IT) · [docs/en/ARCHITECTURE.md](docs/en/ARCHITECTURE.md) (EN)
+- **Project site** (`SITE_STANDARD.md` v2.1): [marcoand75.github.io/omnimcp-engine](https://marcoand75.github.io/omnimcp-engine/)
+- **Desktop GUI**: [marcoand75/omnimcp-studio](https://github.com/marcoand75/omnimcp-studio)
 
 ## Related Research
 
@@ -773,20 +796,18 @@ These independent efforts converge on similar principles:
 
 OmniMCP implements these principles through semantic routing, lazy server loading, and content offloading—making large-scale MCP ecosystems practical today.
 
-## License
+## License, Author & Attributions
 
-MIT License - see [LICENSE](LICENSE) for details.
+- **Maintainer & Fork Author**: **Marco Andreacchio** ([marcoand75](https://github.com/marcoand75) · [marcoand75.github.io](https://marcoand75.github.io/))
+- **Original Upstream Project**: **OmniMCP** © 2025 **Ibrahima BA** ([milkymap/omnimcp](https://github.com/milkymap/omnimcp))
+- **License**: MIT License — see [LICENSE](LICENSE), [NOTICE.md](NOTICE.md), and [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) for full copyright, dependency notices, and modification history.
 
 ---
 
 <div align="center">
 
-**Built after several months of research and development**
+**Maintained for [OmniMCP-Studio](https://github.com/marcoand75/omnimcp-studio) by [Marco Andreacchio (marcoand75)](https://marcoand75.github.io/)**
 
-*Multiple architectural iterations • Real-world agent deployments • Extensive testing across diverse MCP ecosystems*
-
-OmniMCP emerged from solving actual problems in production agent systems where traditional approaches failed. Every feature—from semantic routing to background execution to content offloading—was battle-tested against the challenges of scaling MCP ecosystems beyond toy examples.
-
-We hope OmniMCP will be useful to the community in building more capable and efficient agent systems.
+*Semantic routing • Progressive schema loading • Prompt-cache preservation • Windows asyncio & OpenAI-compatible hardening*
 
 </div>

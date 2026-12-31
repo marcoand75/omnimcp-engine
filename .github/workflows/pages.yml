@@ -1,6 +1,6 @@
 name: Site
 
-# Controllo statico del sito (SITE_STANDARD.md v2.0) e deploy su GitHub Pages.
+# Controllo statico del sito (SITE_STANDARD.md v2.1) e deploy su GitHub Pages.
 # Il deploy è subordinato alla repository variable SITE_PUBLISH = "true".
 
 on:
@@ -25,7 +25,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -54,10 +54,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
         with:
           enablement: true
 
@@ -68,4 +68,4 @@ jobs:
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

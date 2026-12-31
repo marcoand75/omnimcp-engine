@@ -2,10 +2,11 @@
 
 > **Base di verità** per progettare, creare, aggiornare e normalizzare il sito personale (`marcoand75.github.io`) e tutti i siti di progetto su GitHub Pages senza build step.
 >
-> **Versione**: 2.0 — **Mantenedore**: marcoand75.
+> **Versione**: 2.1 — **Mantenedore**: marcoand75.
 > Questo file si copia (o si referenzia) in ogni nuova repository di sito. Ogni convenzione grafica o funzionale entra **prima** in questo documento, poi si applica ai siti.
 >
 > **Changelog**:
+> - **2.1** — Tassonomia gerarchica dell'Hub in 3 macro-aree (**Sviluppo**, **Esperienza**, **Personale**), menu principale compatto a gruppi (`.nav-group` con dropdown accessibile su desktop ed espansione per sezione su mobile) e barra di sotto-navigazione tematica contestuale (`.subnav`). Aggiunto `data-section="personale"`.
 > - **2.0** — Architettura *Content-Driven*: 6 archetipi di pagina differenziati per argomento, sistema di accenti contestuali (`data-section`), nuovi componenti dinamici accessibili (diagrammi SVG interattivi, roadmap/timeline, pipeline a stadi, filtri live, barre comparative, dossier), regole complete per il backlink bidirezionale Hub ↔ Progetti.
 > - **1.1** — Menu mobile: etichetta "Menu" nel markup iniziale, swap solo icona, niente focus forzato in apertura.
 > - **1.0** — Prima versione completa.
@@ -18,10 +19,14 @@ L'ecosistema su `marcoand75.github.io` segue una topologia **Hub & Spoke** chiar
 
 1. **Sito principale (Hub)**: `https://marcoand75.github.io/` (repo `marcoand75.github.io`).
    - È l'unico punto che rappresenta la persona, la storia evolutiva, le competenze trasversali, le aree tematiche e l'indice completo dell'ecosistema.
+   - È organizzato in **3 macro-aree** oltre alla Home (`index.html`):
+     - **Sviluppo** (divisa per aree tematiche): `progetti.html` (catalogo pubblico), `ia-locale.html` (AI locale & MCP), `contributi.html` (open source & fork), `progetti-riservati.html` (dossier privati).
+     - **Esperienza**: `infrastruttura.html` (sistemi e reti), `stampa-3d.html` (hardware, CAD e stampa 3D).
+     - **Personale**: `personale.html` (biografia tecnica, competenze trasversali, passioni e cultura).
    - Contiene collegamenti diretti verso **tutti** i siti di progetto e i repository pubblici, organizzati nella mappa dell'ecosistema (`#ecosistema`), in `#evidenza` e nel catalogo [progetti.html](progetti.html).
    - **Indipendenza**: il sito principale non carica asset o script dai siti di progetto e deve funzionare autonomamente anche se un sottosito viene rimosso o rinominato.
 
-2. **Siti di progetto (Spoke)**: ogni progetto con documentazione/demo dedicata vive nella propria repository (es. `https://marcoand75.github.io/Sparky-ESP32/`, `.../AiLocalVoiceServer/`, `.../jeveration-studio/`, `.../QuickLaunch/`, `.../marcoand75-llmwiki/`).
+2. **Siti di progetto (Spoke)**: ogni progetto con documentazione/demo dedicata vive nella propria repository (es. `https://marcoand75.github.io/omnimcp/`, `.../omnimcp-studio/`, `.../Sparky-ESP32/`, `.../AiLocalVoiceServer/`, `.../jeveration-studio/`, `.../QuickLaunch/`, `.../marcoand75-llmwiki/`).
    - **Regola obbligatoria di backlink**: ogni sito di progetto deve includere un collegamento esplicito e visibile al sito principale in **due posizioni fisse**:
      1. **Nella nav**, subito dopo il brand:
         ```html
@@ -145,6 +150,7 @@ Per evitare siti e pagine tutti uguali mantenendo un design system coeso, ogni p
 | `infra` | Sistemi, reti, firewall, AD, database, VPN | `--cyan` (Ciano) | `--teal` (Smeraldo) |
 | `dossier` | Progetti riservati, case study, NDA | `--violet` (Viola) | `--accent` (Ambra) |
 | `contrib` | Fork, open source, SDK, upstream/downstream | `--teal` (Smeraldo) | `--violet` (Viola) |
+| `personale` | Profilo personale, competenze, passioni e cultura | `--accent` (Ambra) | `--violet` (Viola) |
 
 > **Regola di contrasto**: qualunque `--section-accent` personalizzato deve mantenere contrasto minimo **4.5:1** per testo/icone su `--surface` e `--bg` in entrambi i temi (scuro e chiaro).
 
@@ -197,9 +203,11 @@ Ogni testo visibile porta la coppia `.it`/`.en`; il CSS mostra solo la lingua at
 
 ---
 
-## 6. Navigazione (Header) — Desktop e Mobile
+## 6. Navigazione (Header) & Sotto-navigazione tematica — Desktop e Mobile
 
-### 6.1 Markup standard
+Quando un sito supera 5–6 pagine, la navbar superiore resta snella (**max 5–6 voci primarie**) raggruppando le sottopagine per macro-area tramite `.nav-group` e affiancando una barra contestuale `.subnav` nelle pagine interne della stessa area.
+
+### 6.1 Markup standard (Navbar a gruppi + Subnav contestuale)
 
 ```html
 <a class="skip-link" href="#main-content" data-i18n="nav.skip">Vai al contenuto</a>
@@ -218,6 +226,14 @@ Ogni testo visibile porta la coppia `.it`/`.en`; il CSS mostra solo la lingua at
     <div id="navLinks" class="nav-links">
       <!-- Sui siti di progetto, prima voce obbligatoria: Sito principale (https://marcoand75.github.io/) -->
       <a href="index.html" class="nav-link active" aria-current="page" data-i18n="nav.home">Home</a>
+      <div class="nav-group" data-nav-group>
+        <a href="progetti.html" class="nav-link nav-group-link" data-i18n="nav.dev">Sviluppo</a>
+        <button class="nav-drop-btn" type="button" aria-expanded="false" aria-label="Apri sottovoci">▾</button>
+        <div class="nav-dropdown" role="menu">
+          <a href="progetti.html" class="nav-sublink" role="menuitem">Catalogo progetti</a>
+          ...
+        </div>
+      </div>
       ...
     </div>
     <div class="nav-actions">
@@ -228,13 +244,15 @@ Ogni testo visibile porta la coppia `.it`/`.en`; il CSS mostra solo la lingua at
 </header>
 ```
 
+Nelle pagine interne di una macro-area (es. *Sviluppo* o *Esperienza*), subito all'inizio di `<main>` si colloca la barra `.subnav` che mostra l'etichetta della macro-area e le pillole delle aree tematiche sorelle (scrollabile orizzontalmente su mobile con target ≥ 44px).
+
 ### 6.2 Regole obbligatorie Mobile & Touch
 
 1. **Bottone "Menu" visibile ed etichettato nel markup iniziale** (`svg` + `<span class="menu-label">Menu</span>`), mai generato dopo il tap.
-2. **Brand visibile su smartphone** fino a 350px; target tattile ≥ 44×44px su bottone menu, link drawer, tab e controlli lightbox.
-3. **Drawer mobile solido e scrollabile**: sfondo opaco (`var(--bg-2)`), `max-height: calc(100dvh - 72px); overflow-y: auto;`, chiusura su click link, `Esc`, click esterno e resize desktop (`≥981px`). Nessun focus forzato all'apertura.
+2. **Brand visibile su smartphone** fino a 350px; target tattile ≥ 44×44px su bottone menu, link drawer, dropdown, pillole `.subnav`, tab e controlli lightbox.
+3. **Drawer mobile solido e scrollabile**: sfondo opaco (`var(--bg-2)`), raggruppamento visivo delle macro-aree con le relative sottovoci sempre accessibili, `max-height: calc(100dvh - 72px); overflow-y: auto;`, chiusura su click link, `Esc`, click esterno e resize desktop (`≥981px`). Nessun focus forzato all'apertura.
 4. **Barra di avanzamento lettura** (`.scroll-progress`) e pulsante flottante **Torna su** (`.back-to-top`, safe-area aware).
-5. **Fallback No-JS**: `html:not(.js) .nav-links` resta espanso e navigabile.
+5. **Fallback No-JS**: `html:not(.js) .nav-links` e `.nav-dropdown` restano espansi e navigabili.
 
 ---
 
@@ -309,12 +327,11 @@ Snippet asincrono unico nel `<head>` **dopo** `theme-init.js` e **prima** di `st
 
 ```html
 <!-- Google Tag Manager (GTM-XXXXXXXXXX) + Analytics 4 (G-XXXXXXXXXX) -->
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-XXXXXXXXXX"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+  window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
 </script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-XXXXXXXXXX"></script>
 ```
 
 - Mai caricare GTM + `gtag.js` separato per evitare doppi conteggi.

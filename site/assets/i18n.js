@@ -1,4 +1,4 @@
-// OmniMCP Engine — dizionario bilingue IT/EN (SITE_STANDARD.md v2.0)
+// OmniMCP Engine — dizionario bilingue IT/EN (SITE_STANDARD.md v2.1)
 const DICT = {
   it: {
     "nav.label": "Navigazione principale",
@@ -40,11 +40,11 @@ const DICT = {
     "notfound.title": "Pagina non trovata — OmniMCP Engine",
     "notfound.meta": "La pagina richiesta non esiste su OmniMCP Engine.",
 
-    "footer.built": "Sito statico bilingue. Analytics GTM/GA4 con IP anonimizzato.",
+    "footer.built": "Manutentore: Marco Andreacchio (marcoand75) · Upstream © 2025 Ibrahima BA",
     "footer.hub": "← marcoand75.github.io",
     "footer.studio": "OmniMCP-Studio",
     "footer.source": "Repository GitHub",
-    "footer.license": "MIT",
+    "footer.license": "MIT · Notice",
 
     "zoom.open": "Ingrandisci l'immagine",
     "zoom.close": "Chiudi",
@@ -99,11 +99,11 @@ const DICT = {
     "notfound.title": "Page not found — OmniMCP Engine",
     "notfound.meta": "The requested page does not exist on OmniMCP Engine.",
 
-    "footer.built": "Bilingual static site. Anonymized GTM/GA4 analytics.",
+    "footer.built": "Maintained by Marco Andreacchio (marcoand75) · Upstream © 2025 Ibrahima BA",
     "footer.hub": "← marcoand75.github.io",
     "footer.studio": "OmniMCP-Studio",
     "footer.source": "GitHub Repository",
-    "footer.license": "MIT",
+    "footer.license": "MIT · Notice",
 
     "zoom.open": "Enlarge image",
     "zoom.close": "Close",

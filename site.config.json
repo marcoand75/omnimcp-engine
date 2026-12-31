@@ -1,6 +1,6 @@
 {
-  "standardVersion": "2.0",
-  "projectName": "OmniMCP",
+  "standardVersion": "2.1",
+  "projectName": "OmniMCP Engine",
   "siteDir": "site",
   "baseUrl": "https://marcoand75.github.io/omnimcp-engine/",
   "languages": ["it", "en"],

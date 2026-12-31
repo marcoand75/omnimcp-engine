@@ -11,6 +11,24 @@ All notable changes to **OmniMCP Engine** (`marcoand75/omnimcp-engine`), maintai
 
 ### Corretto / Fixed
 
+## [0.3.1] - 2026-12-31
+
+### Aggiunto / Added
+- **Documentazione bilingue (`docs/`, `docs/en/`, `README.it.md`)**: guide complete su architettura, configurazione, operazioni HTTP (`/health`, `/stats`, `--skip-index`), sicurezza e flusso di rilascio.
+  - *EN:* **Bilingual documentation (`docs/`, `docs/en/`, `README.it.md`)**: complete guides for architecture, configuration, HTTP operations (`/health`, `/stats`, `--skip-index`), security, and releases.
+- **Avvisi di terze parti (`THIRD-PARTY-NOTICES.txt`)**: inventario completo delle dipendenze Python di runtime/test e delle relative licenze open source.
+  - *EN:* **Third-party notices (`THIRD-PARTY-NOTICES.txt`)**: complete inventory of runtime/dev Python dependencies and their open-source licenses.
+
+### Modificato / Changed
+- **`.env.example`**: aggiunte tutte le variabili v0.3+ (`OMNIMCP_AUTH_TOKEN`, `SKIP_INDEX_ON_SERVE`, `INDEX_RETRY_COOLDOWN_SECONDS`, `LLM_REQUEST_TIMEOUT_SECONDS`, `LLM_MAX_RETRIES`, `USAGE_STATS_PATH`, `INDEX_CACHE_PATH`, `INDEX_NAME`, `MCP_TOOL_AUTOSTART`, `MCP_SERVER_MAX_LOOP_ERRORS`, override per servizio).
+  - *EN:* **`.env.example`**: documented all v0.3+ variables (`OMNIMCP_AUTH_TOKEN`, `SKIP_INDEX_ON_SERVE`, `INDEX_RETRY_COOLDOWN_SECONDS`, `LLM_REQUEST_TIMEOUT_SECONDS`, `LLM_MAX_RETRIES`, `USAGE_STATS_PATH`, `INDEX_CACHE_PATH`, `INDEX_NAME`, `MCP_TOOL_AUTOSTART`, `MCP_SERVER_MAX_LOOP_ERRORS`, per-service overrides).
+- **Sito progetto (`site/`) e `README.md`**: aggiornamento a `SITE_STANDARD.md` v2.1, correzione conteggi (`31` test pytest, `OmniMCP-Studio v1.2.1`), rimozione riferimenti obsoleti e crediti autore/upstream visibili.
+  - *EN:* **Project site (`site/`) and `README.md`**: upgraded to `SITE_STANDARD.md` v2.1, corrected counts (`31` pytest tests, `OmniMCP-Studio v1.2.1`), cleaned stale references, and highlighted author/upstream credits.
+
+### Corretto / Fixed
+- **Fallback versione in `mcp_server.py`**: allineato il fallback versione in `_stats_snapshot()` da `"0.2.1"` a `"0.3.1"` quando i metadati del pacchetto non sono disponibili.
+  - *EN:* **Version fallback in `mcp_server.py`**: updated `_stats_snapshot()` version fallback from `"0.2.1"` to `"0.3.1"` when package metadata is unavailable.
+
 ## [0.3.0] - 2026-12-31
 
 ### Aggiunto / Added
